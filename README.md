@@ -1,0 +1,48 @@
+# block-town
+
+A free Claude Code skill that makes vertical story Shorts in code: **"In this world, everybody can fly. Except me."**
+Blocky people with painted faces in a low-poly 3D town, a quick, slightly high narrator, one bold word on screen at a
+time, and a running "huss, huss, huss" gag. Everything is made here: the characters, the town, the script, the voice
+and the music.
+
+Demo Short: https://youtube.com/shorts/8uIZYmpllsg
+
+## How it works
+
+- three.js + Canvas 2D in headless Chromium draw the town and the people, one shot per line of the script
+- Kokoro (local) reads the lines, then the take is sped up x1.45 with the pitch going up with it (the trick behind the
+  quick, slightly high narrators of these stories); whisper.cpp times every word for the captions
+- a bouncy bed written in code (no samples), mixed under the voice to about -14 LUFS with ffmpeg
+- `check` fails on captions outside the safe zone, overlapping text and blurry frames
+
+## Install
+
+1. Clone into `~/.claude/skills/block-town` (or a project's `.claude/skills/`), then run `npm install` and
+   `npx playwright install chromium` in that folder.
+2. Node 18+ and ffmpeg on PATH.
+3. Kokoro: `pip install kokoro-onnx soundfile`, put `kokoro-v1.0.onnx` and `voices-v1.0.bin` in
+   `~/.cache/kokoro/models` and `~/.cache/kokoro/voices` (or set `KOKORO_DIR`), and set `KOKORO_PY` to that Python.
+4. whisper.cpp: `whisper-cli` and `ggml-base.en.bin` in `~/.cache/whisper/` (or set `WHISPER_CLI` and `WHISPER_MODEL`).
+5. `node bin/block-town.mjs doctor` lists anything still missing.
+
+## Use
+
+```
+node bin/block-town.mjs new my-piece --from fly
+node bin/block-town.mjs voice my-piece
+node bin/block-town.mjs still my-piece shots sheet.jpg
+node bin/block-town.mjs check my-piece
+node bin/block-town.mjs export my-piece out.mp4
+```
+
+A piece is four files: `voice/script.json` (the lines), `piece.json` (one shot per line), `story.js` (the town, the
+people and one function per shot) and `sources.md`. Or ask Claude Code for "a block-town story where everybody can
+___" and it follows SKILL.md: the story shape, the look, the framing rules and the sound.
+
+Tested on Windows 11 with an Intel Iris Xe GPU: the 41 second example exports in about 100 seconds. macOS and Linux
+are untested.
+
+## Licence
+
+MIT (see LICENSE). Credits for the tools and fonts are in NOTICE.md. Not affiliated with any game; no game footage,
+art or audio is used.

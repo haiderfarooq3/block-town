@@ -1,0 +1,173 @@
+{
+ "lead": 0.1,
+ "tail": 1.3,
+ "lines": [
+  {
+   "id": "l01",
+   "text": "In this world, everybody can fly.",
+   "after": 0.12,
+   "file": "l01.wav"
+  },
+  {
+   "id": "l02",
+   "text": "Except me.",
+   "after": 0.15,
+   "file": "l02.wav"
+  },
+  {
+   "id": "l03",
+   "text": "Huss, huss, huss.",
+   "after": 0.2,
+   "file": "l03.wav"
+  },
+  {
+   "id": "l04",
+   "text": "You see, kids fly to school.",
+   "after": 0.12,
+   "file": "l04.wav"
+  },
+  {
+   "id": "l05",
+   "text": "Dads fly to work.",
+   "after": 0.12,
+   "file": "l05.wav"
+  },
+  {
+   "id": "l06",
+   "text": "The pizza guy flies your pizza right in through the window.",
+   "after": 0.15,
+   "file": "l06.wav"
+  },
+  {
+   "id": "l07",
+   "text": "My best friend Leo flies to the fridge.",
+   "after": 0.12,
+   "file": "l07.wav"
+  },
+  {
+   "id": "l08",
+   "text": "My neighbor flies her dog.",
+   "after": 0.12,
+   "file": "l08.wav"
+  },
+  {
+   "id": "l09",
+   "text": "Even my grandma flies to bingo.",
+   "after": 0.2,
+   "file": "l09.wav"
+  },
+  {
+   "id": "l10",
+   "text": "But not me.",
+   "after": 0.15,
+   "file": "l10.wav"
+  },
+  {
+   "id": "l11",
+   "text": "Huss, huss, huss.",
+   "after": 0.15,
+   "file": "l11.wav"
+  },
+  {
+   "id": "l12",
+   "text": "Up the hill. Around the lake. Day by day.",
+   "after": 0.2,
+   "file": "l12.wav"
+  },
+  {
+   "id": "l13",
+   "text": "Then came the big day. The Great Race.",
+   "after": 0.12,
+   "file": "l13.wav"
+  },
+  {
+   "id": "l14",
+   "text": "Everybody laughed at my shoes.",
+   "after": 0.2,
+   "file": "l14.wav"
+  },
+  {
+   "id": "l15",
+   "text": "Then the wind came.",
+   "after": 0.12,
+   "file": "l15.wav"
+  },
+  {
+   "id": "l16",
+   "text": "And nobody could fly.",
+   "after": 0.12,
+   "file": "l16.wav"
+  },
+  {
+   "id": "l17",
+   "text": "Leo landed in a tree.",
+   "after": 0.12,
+   "file": "l17.wav"
+  },
+  {
+   "id": "l18",
+   "text": "Grandma landed in a pool.",
+   "after": 0.2,
+   "file": "l18.wav"
+  },
+  {
+   "id": "l19",
+   "text": "And me?",
+   "after": 0.1,
+   "file": "l19.wav"
+  },
+  {
+   "id": "l20",
+   "text": "Huss, huss, huss.",
+   "after": 0.15,
+   "file": "l20.wav"
+  },
+  {
+   "id": "l21",
+   "text": "Five miles. First place.",
+   "after": 0.15,
+   "file": "l21.wav"
+  },
+  {
+   "id": "l22",
+   "text": "Nobody else even finished.",
+   "after": 0.2,
+   "file": "l22.wav"
+  },
+  {
+   "id": "l23",
+   "text": "Leo asked me how.",
+   "after": 0.12,
+   "file": "l23.wav"
+  },
+  {
+   "id": "l24",
+   "text": "I said, while you were flying, I was running.",
+   "after": 0.25,
+   "file": "l24.wav"
+  },
+  {
+   "id": "l25",
+   "text": "Next morning, I looked outside.",
+   "after": 0.12,
+   "file": "l25.wav"
+  },
+  {
+   "id": "l26",
+   "text": "The whole town was running.",
+   "after": 0.12,
+   "file": "l26.wav"
+  },
+  {
+   "id": "l27",
+   "text": "Huss, huss, huss.",
+   "after": 0.2,
+   "file": "l27.wav"
+  },
+  {
+   "id": "l28",
+   "text": "In this world, everybody can fly. Now nobody wants to.",
+   "file": "l28.wav"
+  }
+ ]
+}
