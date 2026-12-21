@@ -22,7 +22,8 @@ BT voice <piece>                   Kokoro takes (am_michael, speed 1.05, then x1
 BT still <piece> shots s.jpg       a contact sheet, one frame per shot. Look at it, every time
 BT still <piece> 4.6,7.2 s.jpg     frames at chosen times (use for the inside of a shot)
 BT check <piece>                   size, caption safe zone and overlaps, crisp frames. Must be all PASS
-BT export <piece> [out.mp4]        1080x1920 H.264, voice + a code-written bouncy bed at about -14 LUFS, captions.srt
+BT export <piece> [out.mp4]        1080x1920 H.264, voice + a code-written music bed at about -14 LUFS, captions.srt
+BT remix <piece> <in.mp4> [out]    a new sound mix on a finished export (after a change to the bed), frames untouched
 ```
 
 A piece is four files: `voice/script.json` (the lines), `piece.json` (one shot per line), `story.js` (the town, the people
@@ -81,9 +82,16 @@ the captions come from the script, not from whisper).
   narrators of these stories. In the example it lands at a median of about 180 Hz (am_michael is about 120 Hz at
   speed 1) and 3.3 to 5 words a second per line, and whisper.cpp still hears about 90% of the words. `--speed` and
   `--pitch` change it per piece; `--pitch 1` turns the step off.
-- The bed (`tools/score.mjs`): soft kick on 1 and 3, off-beat ticks, a four-chord pluck loop, a round bass, at `bpm`
-  (112 by default). Shots marked `"wind": true` get a wind swell. All written in code, nothing sampled.
-- export mixes the bed at `musicDb` (-18) under the voice with a sidechain duck, then sets the mix to about -14 LUFS.
+- Every piece has background music, written in code (`tools/score.mjs`), nothing sampled. The default `"score": "story"`
+  is a warm storytime bed made to be heard on a phone speaker: a soft pad on every chord, a bell-piano tune, a bass with
+  upper harmonics, a soft clap on 2 and 4 and shaker ticks, I-V-vi-IV at `bpm` 96 in `key` 0 (semitones above C).
+  `"score": "bounce"` is the first, lighter bed (kick, ticks, plucks at 112 bpm). Shots marked `"quiet": true` keep only
+  the pad, shots marked `"wind": true` get a wind swell, and the last 0.8 s fades so the loop back to the start is clean.
+- export (and remix) measure the voice and the bed and set the bed `musicUnder` LU under the voice (10 by default), duck
+  it a little while the narrator talks, then set the mix to about -14 LUFS. A piece can pin a fixed `musicDb` instead.
+  At 10 LU under, the music is clearly there between lines and whisper.cpp still hears the same words as on the dry
+  voice (134 of 146 on the example). Do not go back to a bed you can only hear on headphones: most people watch on a phone,
+  and a phone speaker drops everything under about 150 Hz, so kick and bass alone read as no music at all.
 
 ## 5. What is ours
 

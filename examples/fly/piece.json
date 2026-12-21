@@ -2,7 +2,7 @@
  "title": "In this world, everybody can fly",
  "width": 1080, "height": 1920, "fps": 30, "ss": 1.6,
  "captionY": 0.6, "captionPx": 128, "accent": "#ffd23f",
- "musicDb": -18, "bpm": 112, "crf": 16,
+ "score": "story", "crf": 16,
  "shots": [
   { "line": "l01", "shot": "night sky", "key": ["fly."] },
   { "line": "l02", "shot": "alone", "key": ["me."] },

@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serve } from './server.mjs';
+import { mixAudio, lufsOf } from './mix.mjs';
 
 const SKILL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(path.join(SKILL, 'package.json'));
@@ -80,13 +81,9 @@ if (cmd === 'still') {
   for (let i = 0; i < N; i++) { fs.writeFileSync(path.join(FR, `f${String(i).padStart(5, '0')}.jpg`), Buffer.from(await frameB64(page, i / meta.fps), 'base64')); if ((i + 1) % 90 === 0) console.log(`  ${i + 1}/${N} frames, ${((Date.now() - t0) / (i + 1)).toFixed(0)} ms/frame`); }
   const srt = await page.evaluate(() => window.captionsSrt()); await E.done();
   console.log(`frames written in ${((Date.now() - t0) / 1000).toFixed(0)}s`);
-  // audio: the synthesized bed ducks under the voice, then the mix is set to about -14 LUFS under -1 dBTP
-  const voice = path.join(PIECE_DIR, 'voice', 'voice.wav'), score = path.join(RENDERS, 'score.wav'), wav = path.join(RENDERS, 'audio.wav'), dur = (N / meta.fps).toFixed(3);
-  const sc = spawnSync(process.execPath, [path.join(SKILL, 'tools', 'score.mjs'), PIECE_DIR], { stdio: 'inherit' }); if (sc.status !== 0) process.exit(1);
-  const mus = PIECE.musicDb ?? -15;
-  const mix = (gain) => spawnSync(FFMPEG, ['-y', '-hide_banner', '-loglevel', 'error', '-i', score, '-i', voice, '-filter_complex', `[1:a]aresample=48000,aformat=channel_layouts=stereo,apad,asplit=2[v][k];[0:a]aresample=48000,aformat=channel_layouts=stereo,volume=${mus}dB[s];[s][k]sidechaincompress=threshold=0.03:ratio=3:attack=30:release=400[d];[d][v]amix=inputs=2:normalize=0:duration=first,volume=${gain}dB,alimiter=limit=0.8:attack=2:release=40:level=0[o]`, '-map', '[o]', '-ar', '48000', '-t', dur, wav], { stdio: 'inherit' }).status;
-  const lufsOf = (f) => { const r = spawnSync(FFMPEG, ['-nostats', '-hide_banner', '-i', f, '-af', 'ebur128=peak=true:framelog=quiet', '-f', 'null', '-'], { encoding: 'utf8' }); const I = /I:\s+(-?[\d.]+) LUFS/.exec(r.stderr || ''), Pk = /Peak:\s+(-?[\d.]+) dBFS/.exec(r.stderr || ''); return { I: I ? +I[1] : NaN, tp: Pk ? +Pk[1] : NaN }; };
-  let gain = 9; for (let k = 0; k < 5; k++) { if (mix(gain.toFixed(2)) !== 0) { console.error('audio mix failed'); process.exit(1); } const m = lufsOf(wav); console.log(`  audio gain ${gain.toFixed(2)} dB -> ${m.I} LUFS, peak ${m.tp} dB`); if (Math.abs(m.I + 14) <= 0.4) break; gain += Math.max(-3, Math.min(3, (-14 - m.I) * 1.3)); }
+  // audio: the bed (tools/score.mjs) under the voice, mixed to about -14 LUFS (tools/mix.mjs)
+  const wav = path.join(RENDERS, 'audio.wav'), dur = (N / meta.fps).toFixed(3);
+  if (!mixAudio({ skill: SKILL, pieceDir: PIECE_DIR, piece: PIECE, dur, out: wav })) process.exit(1);
   const final = path.join(RENDERS, 'final-9x16.mp4');
   const r = spawnSync(FFMPEG, ['-y', '-hide_banner', '-loglevel', 'error', '-framerate', String(meta.fps), '-i', path.join(FR, 'f%05d.jpg'), '-i', wav, '-map', '0:v:0', '-map', '1:a:0', '-c:a', 'aac', '-b:a', '192k', '-vf', 'scale=out_color_matrix=bt709,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', String(PIECE.crf ?? 14), '-profile:v', 'high', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-r', String(meta.fps), '-frames:v', String(N), '-movflags', '+faststart', final], { stdio: 'inherit' });
   if (r.status !== 0) { console.error('encode failed'); process.exit(1); }

@@ -14,7 +14,8 @@ Write-up: https://haiderfarooq.dev/blog/block-town-in-this-world-story-shorts-in
 - three.js + Canvas 2D in headless Chromium draw the town and the people, one shot per line of the script
 - Kokoro (local) reads the lines, then the take is sped up x1.45 with the pitch going up with it (the trick behind the
   quick, slightly high narrators of these stories); whisper.cpp times every word for the captions
-- a bouncy bed written in code (no samples), mixed under the voice to about -14 LUFS with ffmpeg
+- background music written in code (no samples): a warm storytime bed with a pad, a bell-piano tune, bass and a soft
+  beat, set 10 LU under the voice so it is heard on a phone, mixed to about -14 LUFS with ffmpeg
 - `check` fails on captions outside the safe zone, overlapping text and blurry frames
 
 ## Install
@@ -35,6 +36,7 @@ node bin/block-town.mjs voice my-piece
 node bin/block-town.mjs still my-piece shots sheet.jpg
 node bin/block-town.mjs check my-piece
 node bin/block-town.mjs export my-piece out.mp4
+node bin/block-town.mjs remix my-piece out.mp4 out-new-mix.mp4   # new music mix, same frames
 ```
 
 A piece is four files: `voice/script.json` (the lines), `piece.json` (one shot per line), `story.js` (the town, the

@@ -8,6 +8,7 @@
 //   block-town still <piece> <t1,t2|shots> <out.jpg> [--scale 0.25] [--cols 8]
 //   block-town check <piece>                   size, caption safe zone and overlaps, crisp frames (must be all PASS)
 //   block-town export <piece> [out.mp4]        1080x1920 H.264 + AAC at about -14 LUFS, captions.srt
+//   block-town remix <piece> <in.mp4> [out.mp4]   new sound mix (bed + voice) on a finished export, frames untouched
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -41,5 +42,6 @@ switch (cmd) {
     const pitch = Number(opt('pitch', '1.45')); if (pitch !== 1) { const S = JSON.parse(fs.readFileSync(path.join(piece, 'voice', 'script.json'), 'utf8')); for (const L of S.lines) { const f = path.join(piece, 'voice', L.file ?? L.id + '.wav'), tmp = f.replace(/\.wav$/, '.raw.wav'); if (!exists(f) || (opt('only', null) && !opt('only').split(',').includes(L.id))) continue; fs.renameSync(f, tmp); const r = spawnSync(process.env.FFMPEG || 'ffmpeg', ['-v', 'error', '-y', '-i', tmp, '-af', `asetrate=24000*${pitch},aresample=24000`, f]); fs.rmSync(tmp, { force: true }); if (r.status !== 0) { console.error('pitch step failed on', L.id); process.exit(1); } } console.log(`pitch x${pitch} on every line`); }
     s = node('voice.mjs', [piece]); if (s) process.exit(s); process.exit(node('align.mjs', [piece])); }
   case 'still': case 'check': case 'export': process.exit(node('render.mjs', [cmd, ...rest]));
-  default: console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 11).join('\n'));
+  case 'remix': process.exit(node('remix.mjs', rest));
+  default: console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 12).join('\n'));
 }
