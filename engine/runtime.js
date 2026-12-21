@@ -43,7 +43,8 @@ function draw(b, t) {
   if (cur && !(cur === lastWord && t > cur.t1 + 0.45 && b.i + 1 < beats.length)) {
     const a = ease((t - cur.t0) / 0.08), base = (P.captionPx ?? 124) * U, key = (b.key ?? []).some((k) => norm(k) === norm(cur.w));
     let text = cur.w.replace(/[.,!?;:]+$/, ''); if (P.captionCaps) text = text.toUpperCase();
-    ctx.save(); ctx.font = `800 ${Math.round(base)}px Poppins, Arial, sans-serif`; const fit = Math.min(1, (W * 0.8) / Math.max(1, ctx.measureText(text).width)); ctx.restore();
+    ctx.save(); ctx.font = `800 ${Math.round(base)}px Poppins, Arial, sans-serif`; const lim = H * (P.captionY ?? 0.6) + 0.2 * base > H * 0.45 ? 0.74 : 0.88; // the safe zone width, with a little margin (the button column sits on the right of the lower half)
+    const fit = Math.min(1, (W * lim) / 1.18 / Math.max(1, ctx.measureText(text).width)); ctx.restore(); // 1.18 = the pop-in scale on a word's first frames
     const px = base * fit * (1 + 0.18 * (1 - a)), y = H * (P.captionY ?? 0.6);
     const w = outlined(text, W / 2, y, px, key ? (P.accent ?? '#ffd23f') : '#ffffff'); boxes.push({ kind: 'caption', text, x: W / 2 - w / 2, y: y - px, w, h: px * 1.2 });
   }
