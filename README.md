@@ -7,6 +7,8 @@ and the music.
 
 Demo Short: https://youtube.com/shorts/8uIZYmpllsg
 
+Write-up: https://haiderfarooq.dev/blog/block-town-in-this-world-story-shorts-in-code
+
 ## How it works
 
 - three.js + Canvas 2D in headless Chromium draw the town and the people, one shot per line of the script
