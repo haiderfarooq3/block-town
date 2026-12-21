@@ -2,8 +2,8 @@
 
 A free Claude Code skill that makes vertical story Shorts in code: **"In this world, everybody can fly. Except me."**
 Blocky people with painted faces in a low-poly 3D town, a quick, slightly high narrator, one bold word on screen at a
-time, and a running "huss, huss, huss" gag. Everything is made here: the characters, the town, the script, the voice
-and the music.
+time, and a running "huss, huss, huss" gag. The characters, the town, the script and the voice are all made here; the
+music is a track you have the rights to, or a bed written in code.
 
 Demo Short: https://youtube.com/shorts/8uIZYmpllsg
 
@@ -14,8 +14,10 @@ Write-up: https://haiderfarooq.dev/blog/block-town-in-this-world-story-shorts-in
 - three.js + Canvas 2D in headless Chromium draw the town and the people, one shot per line of the script
 - Kokoro (local) reads the lines, then the take is sped up x1.45 with the pitch going up with it (the trick behind the
   quick, slightly high narrators of these stories); whisper.cpp times every word for the captions
-- background music written in code (no samples): a warm storytime bed with a pad, a bell-piano tune, bass and a soft
-  beat, set 10 LU under the voice so it is heard on a phone, mixed to about -14 LUFS with ffmpeg
+- background music: point `"music"` in piece.json (or `BLOCK_TOWN_MUSIC`) at a track you have the rights to, e.g. one
+  from the YouTube Audio Library, and it plays under the story; without one, a warm storytime bed written in code (pad,
+  bell-piano tune, bass, soft beat). Either way it sits 10 LU under the voice so it is heard on a phone, mixed to about
+  -14 LUFS with ffmpeg. No track is shipped in this repo.
 - `check` fails on captions outside the safe zone, overlapping text and blurry frames
 
 ## Install

@@ -16,3 +16,8 @@ sheet*.jpg
 review*.jpg
 frames/
 voice.json
+*.mp3
+*.m4a
+*.ogg
+*.flac
+music/

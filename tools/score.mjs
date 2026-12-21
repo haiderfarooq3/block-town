@@ -6,7 +6,7 @@
 //   "bounce": the first bed (soft kick, off-beat ticks, a four-chord pluck loop, a round bass at 112 bpm).
 // Shots marked "quiet": true keep only the pad; shots marked "wind": true get a wind swell. The last 0.8 s fades out.
 //   node tools/score.mjs <piece>   -> <piece>/renders/score.wav (48 kHz stereo)
-import fs from 'node:fs'; import path from 'node:path';
+import fs from 'node:fs'; import path from 'node:path'; import { spawnSync } from 'node:child_process';
 const ROOT = path.resolve(process.argv[2]), P = JSON.parse(fs.readFileSync(path.join(ROOT, 'piece.json'), 'utf8')), V = JSON.parse(fs.readFileSync(path.join(ROOT, 'voice.json'), 'utf8'));
 const SR = 48000, N = Math.ceil(V.duration * SR), Lb = new Float32Array(N), Rb = new Float32Array(N);
 const line = (id) => V.lines.find((l) => l.id === id);
@@ -30,7 +30,22 @@ function clap(t0, amp = 0.2) { const s0 = Math.floor(t0 * SR), n = Math.floor(0.
   for (let i = 0; i < n; i++) { const t = i / SR, w = rnd() * 2 - 1; lo += (w - lo) * 0.45; lo2 += (lo - lo2) * 0.08; const bp = lo - lo2;
     const env = (t < 0.03 ? 0.6 + 0.4 * Math.cos(t * 2 * Math.PI / 0.01) : 1) * Math.exp(-t * (t < 0.03 ? 30 : 22)); add(s0 + i, bp * env * amp, 0.05); } }
 
-if (STYLE === 'bounce') {
+// A music track instead of the code-written bed: "music" in piece.json (a path, relative to the piece folder) or the
+// BLOCK_TOWN_MUSIC environment variable. Only use a track you have the rights to (for YouTube: the Audio Library in
+// YouTube Studio); never commit it with the skill. "musicStart" skips into the track (seconds), the track loops when the
+// story is longer, shots marked "quiet" dip it 12 dB, and "music": false keeps the code-written bed.
+const TRACK = P.music === false ? null : P.music ? path.resolve(ROOT, P.music) : process.env.BLOCK_TOWN_MUSIC || null;
+if (TRACK) {
+  if (!fs.existsSync(TRACK)) { console.error(`music file not found: ${TRACK}`); process.exit(1); }
+  const r = spawnSync(process.env.FFMPEG || 'ffmpeg', ['-v', 'error', '-stream_loop', '-1', '-ss', String(P.musicStart ?? 0), '-i', TRACK, '-t', V.duration.toFixed(3), '-f', 'f32le', '-ac', '2', '-ar', String(SR), '-'], { maxBuffer: 1 << 30 });
+  if (r.status !== 0 || !r.stdout?.length) { console.error(`could not read the music file: ${TRACK}`); process.exit(1); }
+  const f = new Float32Array(r.stdout.buffer, r.stdout.byteOffset, Math.floor(r.stdout.length / 4)), dip = 10 ** (-12 / 20), ramp = 0.25, hush = shots.filter((s) => s.quiet);
+  for (let i = 0; i < N && 2 * i + 1 < f.length; i++) {
+    const t = i / SR; let g = Math.min(1, i / (0.05 * SR));
+    for (const s of hush) { const a = Math.max(0, Math.min(1, (t - s.t0 + ramp) / ramp, (s.t1 + ramp - t) / ramp)); g *= 1 - (1 - dip) * a; }
+    Lb[i] = f[2 * i] * g; Rb[i] = f[2 * i + 1] * g;
+  }
+} else if (STYLE === 'bounce') {
   const bpm = P.bpm ?? 112, beat = 60 / bpm, bars = [[48, [0, 4, 7]], [43, [0, 4, 7]], [45, [0, 3, 7]], [41, [0, 4, 7]]];
   for (let k = 0, t = 0; t < V.duration; k++, t = k * beat / 2) {
     const bi = Math.floor(k / 8) % 4, [root, ch] = bars[bi], b8 = k % 8; if (quiet(t)) continue;
@@ -70,4 +85,4 @@ let pk = 0; for (let i = 0; i < N; i++) pk = Math.max(pk, Math.abs(Lb[i]), Math.
 const out = Buffer.alloc(44 + N * 4); out.write('RIFF', 0); out.writeUInt32LE(36 + N * 4, 4); out.write('WAVEfmt ', 8); out.writeUInt32LE(16, 16); out.writeUInt16LE(1, 20); out.writeUInt16LE(2, 22); out.writeUInt32LE(SR, 24); out.writeUInt32LE(SR * 4, 28); out.writeUInt16LE(4, 32); out.writeUInt16LE(16, 34); out.write('data', 36); out.writeUInt32LE(N * 4, 40);
 for (let i = 0; i < N; i++) { out.writeInt16LE(Math.round(Math.max(-1, Math.min(1, Lb[i] * norm)) * 32000), 44 + i * 4); out.writeInt16LE(Math.round(Math.max(-1, Math.min(1, Rb[i] * norm)) * 32000), 46 + i * 4); }
 fs.mkdirSync(path.join(ROOT, 'renders'), { recursive: true }); fs.writeFileSync(path.join(ROOT, 'renders', 'score.wav'), out);
-console.log(`score: ${STYLE}, ${V.duration.toFixed(2)}s, ${shots.length} shots, ${P.bpm ?? (STYLE === 'bounce' ? 112 : 96)} bpm${norm < 1 ? `, peak trimmed ${(20 * Math.log10(norm)).toFixed(1)} dB` : ''}`);
+console.log(`score: ${TRACK ? `track ${path.basename(TRACK)} from ${P.musicStart ?? 0}s` : STYLE}, ${V.duration.toFixed(2)}s, ${shots.length} shots${TRACK ? '' : `, ${P.bpm ?? (STYLE === 'bounce' ? 112 : 96)} bpm`}${norm < 1 ? `, peak trimmed ${(20 * Math.log10(norm)).toFixed(1)} dB` : ''}`);
