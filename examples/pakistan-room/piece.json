@@ -1,0 +1,148 @@
+{
+ "title": "Every Pakistani scene (a showroom for stills, not a video)",
+ "width": 1080,
+ "height": 1920,
+ "fps": 30,
+ "shots": [
+  {
+   "line": "gali",
+   "shot": "gali"
+  },
+  {
+   "line": "chai",
+   "shot": "chai"
+  },
+  {
+   "line": "truck",
+   "shot": "truck"
+  },
+  {
+   "line": "truckback",
+   "shot": "truckback"
+  },
+  {
+   "line": "rickshaw",
+   "shot": "rickshaw"
+  },
+  {
+   "line": "jeep",
+   "shot": "jeep"
+  },
+  {
+   "line": "cart",
+   "shot": "cart"
+  },
+  {
+   "line": "bazaar",
+   "shot": "bazaar"
+  },
+  {
+   "line": "shops",
+   "shot": "shops"
+  },
+  {
+   "line": "stadium",
+   "shot": "stadium"
+  },
+  {
+   "line": "batter",
+   "shot": "batter"
+  },
+  {
+   "line": "valley",
+   "shot": "valley"
+  },
+  {
+   "line": "bridge",
+   "shot": "bridge"
+  },
+  {
+   "line": "markhor",
+   "shot": "markhor"
+  },
+  {
+   "line": "brick",
+   "shot": "brick"
+  },
+  {
+   "line": "bath",
+   "shot": "bath"
+  },
+  {
+   "line": "fort",
+   "shot": "fort"
+  },
+  {
+   "line": "haveli",
+   "shot": "haveli"
+  },
+  {
+   "line": "people",
+   "shot": "people"
+  },
+  {
+   "line": "people2",
+   "shot": "people2"
+  },
+  {
+   "line": "animals",
+   "shot": "animals"
+  },
+  {
+   "line": "props",
+   "shot": "props"
+  },
+  {
+   "line": "shaadi",
+   "shot": "shaadi"
+  },
+  {
+   "line": "couple",
+   "shot": "couple"
+  },
+  {
+   "line": "dance",
+   "shot": "dance"
+  },
+  {
+   "line": "dinner",
+   "shot": "dinner"
+  },
+  {
+   "line": "pots",
+   "shot": "pots"
+  },
+  {
+   "line": "barat",
+   "shot": "barat"
+  },
+  {
+   "line": "clock",
+   "shot": "clock"
+  },
+  {
+   "line": "people3",
+   "shot": "people3"
+  },
+  {
+   "line": "camp",
+   "shot": "camp"
+  },
+  {
+   "line": "boat",
+   "shot": "boat"
+  },
+  {
+   "line": "cave",
+   "shot": "cave"
+  },
+  {
+   "line": "things",
+   "shot": "things"
+  }
+ ],
+ "captionY": 0.93,
+ "captionPx": 70,
+ "sfx": false,
+ "music": "none"
+}

@@ -40,7 +40,7 @@ function decode(file) {
   const trim = 'silenceremove=start_periods=1:start_threshold=-55dB:start_silence=0.1';
   const r = spawnSync('ffmpeg', ['-v', 'error', '-i', file, '-af', `${trim},areverse,${trim},areverse`, '-ac', '1', '-ar', String(SR), '-f', 's16le', '-'], { maxBuffer: 1 << 30 });
   if (r.status !== 0) { console.error('could not decode', file, r.stderr.toString()); process.exit(1); }
-  return r.stdout;
+  return Buffer.from(Uint8Array.from(r.stdout).buffer);
 }
 
 const lead = S.lead ?? 0.8, tail = S.tail ?? 1.5;
@@ -59,6 +59,10 @@ for (const [i, L] of S.lines.entries()) {
   parts.push([Math.round(t * SR), pcm]);
   t += dur + (L.after ?? 0.35);
 }
+// even out the lines (a quiet "Except me." next to a loud one) and soften the edges of every take, so nothing clicks
+const active = (pcm) => { const x = new Int16Array(pcm.buffer, pcm.byteOffset, pcm.length >> 1), W = 960, e = []; for (let i = 0; i + W <= x.length; i += W) { let q = 0; for (let j = i; j < i + W; j++) q += x[j] * x[j]; e.push(q / W); } e.sort((p, q) => q - p); const top = e.slice(0, Math.max(1, Math.round(e.length * 0.5))); return 10 * Math.log10(top.reduce((p, q) => p + q, 0) / top.length / 32768 ** 2 + 1e-12); };
+const levels = parts.map(([, pcm]) => active(pcm)), mid = [...levels].sort((p, q) => p - q)[levels.length >> 1];
+parts.forEach(([, pcm], i) => { const x = new Int16Array(pcm.buffer, pcm.byteOffset, pcm.length >> 1), g = 10 ** (Math.max(-4, Math.min(4, mid - levels[i])) / 20), f = Math.min(288, x.length >> 2); for (let j = 0; j < x.length; j++) x[j] = Math.max(-32767, Math.min(32767, Math.round(x[j] * g * Math.min(1, (j + 1) / f, (x.length - j) / f)))); });
 const last = lines[lines.length - 1], total = last.t1 + tail;
 const out = Buffer.alloc(Math.ceil(total * SR) * 2);
 for (const [s0, pcm] of parts) pcm.copy(out, s0 * 2);

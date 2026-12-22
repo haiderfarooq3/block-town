@@ -5,9 +5,10 @@
 //   block-town new <piece-dir> [--from fly]    copy the example piece into <piece-dir>
 //   block-town voice <piece> [--voice am_michael] [--speed 1.05] [--pitch 1.45]   Kokoro takes, sped up, word times
 //   (the pitch step raises pitch and pace together, like a clip sped up with 'keep pitch' off; 1 = off)
+//   block-town dry <piece>                     a one-second test without drawing: crashes, camera under the ground, hidden faces
 //   block-town still <piece> <t1,t2|shots> <out.jpg> [--scale 0.25] [--cols 8]
-//   block-town check <piece>                   size, caption safe zone and overlaps, crisp frames (must be all PASS)
-//   block-town export <piece> [out.mp4]        1080x1920 H.264 + AAC at about -14 LUFS, captions.srt
+//   block-town check <piece> [export.mp4]      the piece and the finished file: ends in CHECK: PASS or CHECK: FAIL (exit code 0 or 1)
+//   block-town export <piece> [out.mp4]        check, then 1080x1920 H.264 + AAC at -14 LUFS, .srt, contact sheet, check of the file
 //   block-town remix <piece> <in.mp4> [out.mp4]   new sound mix (bed + voice) on a finished export, frames untouched
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os';
@@ -36,11 +37,15 @@ switch (cmd) {
     line(exists(path.join(KOKORO_DIR, 'models', 'kokoro-v1.0.onnx')), `kokoro model files (${KOKORO_DIR})`, 'download kokoro-v1.0.onnx and voices-v1.0.bin into <KOKORO_DIR>/models and /voices');
     console.log(ok ? 'all good' : 'fix the MISSING lines above'); process.exit(ok ? 0 : 1); }
   case 'new': { const dest = path.resolve(rest[0] || ''), from = opt('from', null), srcDir = path.join(SKILL, 'examples', from ?? 'fly');
-    if (!rest[0] || exists(dest)) { console.error('usage: block-town new <new-piece-dir> [--from fly]  (the folder must not exist yet)'); process.exit(2); }
-    fs.cpSync(srcDir, dest, { recursive: true, filter: (p) => !/renders|frames|voice\.json$|\.wav$/.test(path.relative(srcDir, p)) }); console.log('created', dest); process.exit(0); }
+    if (!rest[0] || exists(dest) || !exists(path.join(srcDir, 'voice', 'script.json'))) { console.error(`usage: block-town new <new-piece-dir> [--from fly]  (the folder must not exist yet; examples: ${fs.readdirSync(path.join(SKILL, 'examples')).filter((d) => exists(path.join(SKILL, 'examples', d, 'voice', 'script.json'))).join(', ')})`); process.exit(2); }
+    fs.cpSync(srcDir, dest, { recursive: true, filter: (p) => !/renders|frames|voice\.json$|\.wav$|sources\.md$/.test(path.relative(srcDir, p)) });
+    fs.writeFileSync(path.join(dest, 'sources.md'), `# ${path.basename(dest)}: sources\n\nTODO: keep one of these two and delete the rest, this line too. The check says FAIL until then.\n\nNo facts to check: a made-up story about ...\n\nChecked: ${new Date().toLocaleDateString('en-CA')}\n- https://... (what it says)\n- https://... (what it says)\n(and put "facts": true in piece.json)\n`);
+    console.log('created', dest, '\nnext: write voice/script.json, piece.json and story.js, and fill in sources.md'); process.exit(0); }
   case 'voice': { const piece = path.resolve(rest[0]); let s = run(KOKORO_PY, [path.join(T, 'kokoro_lines.py'), piece, '--voice', opt('voice', 'am_michael'), '--speed', opt('speed', '1.05'), ...(opt('only', null) ? ['--only', opt('only')] : [])]); if (s) process.exit(s);
-    const pitch = Number(opt('pitch', '1.45')); if (pitch !== 1) { const S = JSON.parse(fs.readFileSync(path.join(piece, 'voice', 'script.json'), 'utf8')); for (const L of S.lines) { const f = path.join(piece, 'voice', L.file ?? L.id + '.wav'), tmp = f.replace(/\.wav$/, '.raw.wav'); if (!exists(f) || (opt('only', null) && !opt('only').split(',').includes(L.id))) continue; fs.renameSync(f, tmp); const r = spawnSync(process.env.FFMPEG || 'ffmpeg', ['-v', 'error', '-y', '-i', tmp, '-af', `asetrate=24000*${pitch},aresample=24000`, f]); fs.rmSync(tmp, { force: true }); if (r.status !== 0) { console.error('pitch step failed on', L.id); process.exit(1); } } console.log(`pitch x${pitch} on every line`); }
+    const pitch = Number(opt('pitch', '1.45')), SJ = path.join(piece, 'voice', 'script.json'); if (!opt('only', null)) { const S = JSON.parse(fs.readFileSync(SJ, 'utf8')); S.pitch = pitch; fs.writeFileSync(SJ, JSON.stringify(S, null, 1)); }
+    if (pitch !== 1) { const S = JSON.parse(fs.readFileSync(SJ, 'utf8')); for (const L of S.lines) { const f = path.join(piece, 'voice', L.file ?? L.id + '.wav'), tmp = f.replace(/\.wav$/, '.raw.wav'); if (!exists(f) || (opt('only', null) && !opt('only').split(',').includes(L.id))) continue; fs.renameSync(f, tmp); const r = spawnSync(process.env.FFMPEG || 'ffmpeg', ['-v', 'error', '-y', '-i', tmp, '-af', `asetrate=24000*${pitch},aresample=24000`, f]); fs.rmSync(tmp, { force: true }); if (r.status !== 0) { console.error('pitch step failed on', L.id); process.exit(1); } } console.log(`pitch x${pitch} on every line`); }
     s = node('voice.mjs', [piece]); if (s) process.exit(s); process.exit(node('align.mjs', [piece])); }
+  case 'dry': process.exit(node('dry.mjs', rest));
   case 'still': case 'check': case 'export': process.exit(node('render.mjs', [cmd, ...rest]));
   case 'remix': process.exit(node('remix.mjs', rest));
   default: console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 12).join('\n'));

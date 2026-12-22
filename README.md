@@ -1,9 +1,13 @@
 # block-town
 
 A free Claude Code skill that makes vertical story Shorts in code: **"In this world, everybody can fly. Except me."**
-Blocky people with painted faces in a low-poly 3D town, a quick, slightly high narrator, one bold word on screen at a
-time, and a running "huss, huss, huss" gag. The characters, the town, the script and the voice are all made here; the
-music is a track you have the rights to, or a bed written in code.
+Blocky people with painted faces in a bright low-poly 3D town, a quick, slightly high narrator, one bold word on screen
+at a time, and a running "huss, huss, huss" gag. There is also a full Pakistan set (a gali, a bazaar, chai stalls,
+rickshaws, painted trucks, street cricket, a wedding tent with a dhol, a mountain valley, old brick cities). The characters, the places, the script,
+the voice and the sound effects are all made here; the music is a track you have the rights to, or a bed written in code.
+Every export is checked and ends in PASS or FAIL.
+
+![34 Pakistani scenes, people and props, each with its name](docs/pakistan-scenes.jpg)
 
 Demo Short: https://youtube.com/shorts/8uIZYmpllsg
 
@@ -18,7 +22,13 @@ Write-up: https://haiderfarooq.dev/blog/block-town-in-this-world-story-shorts-in
   from the YouTube Audio Library, and it plays under the story; without one, a warm storytime bed written in code (pad,
   bell-piano tune, bass, soft beat). Either way it sits 10 LU under the voice so it is heard on a phone, mixed to about
   -14 LUFS with ffmpeg. No track is shipped in this repo.
-- `check` fails on captions outside the safe zone, overlapping text and blurry frames
+- captions: one word at a time, capitals, yellow with a dark outline, the key word of a line in green
+- sound effects made in code: soft running steps under every `huss, huss, huss`, and pops, whooshes, bells and splashes you
+  place on a shot
+- `dry` runs the whole story in Node in about a second and reports crashes and hidden faces before anything is drawn
+- `export` ends with a check of the finished file: size, frame rate, length, no black or frozen frames, loudness (-14 LUFS,
+  peak under -1 dBTP), captions inside the safe zone and word for word the script, a sources file, and it saves a contact
+  sheet of stills next to the video. The last line is `CHECK: PASS` or `CHECK: FAIL`.
 
 ## Install
 
@@ -33,11 +43,12 @@ Write-up: https://haiderfarooq.dev/blog/block-town-in-this-world-story-shorts-in
 ## Use
 
 ```
-node bin/block-town.mjs new my-piece --from fly
+node bin/block-town.mjs new my-piece --from fly                # or --from flying-rickshaw for a Pakistani street
 node bin/block-town.mjs voice my-piece
+node bin/block-town.mjs dry my-piece                          # a one-second test, nothing is drawn
 node bin/block-town.mjs still my-piece shots sheet.jpg
-node bin/block-town.mjs check my-piece
-node bin/block-town.mjs export my-piece out.mp4
+node bin/block-town.mjs export my-piece out.mp4               # render, mix, check, out-sheet.jpg and out.srt
+node bin/block-town.mjs check my-piece out.mp4                # the checks again on a finished file
 node bin/block-town.mjs remix my-piece out.mp4 out-new-mix.mp4   # new music mix, same frames
 ```
 
@@ -45,8 +56,8 @@ A piece is four files: `voice/script.json` (the lines), `piece.json` (one shot p
 people and one function per shot) and `sources.md`. Or ask Claude Code for "a block-town story where everybody can
 ___" and it follows SKILL.md: the story shape, the look, the framing rules and the sound.
 
-Tested on Windows 11 with an Intel Iris Xe GPU: the 41 second example exports in about 100 seconds. macOS and Linux
-are untested.
+Tested on Windows 11: with a GTX 1650 a 40 second story exports, mixes and checks in about a minute, with an Intel
+Iris Xe in about three. macOS and Linux are untested.
 
 ## Licence
 

@@ -1,0 +1,330 @@
+{
+  "title": "In this world, every rickshaw can fly. Except mine.",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "music": "none",
+  "shots": [
+    {
+      "line": "l01",
+      "shot": "the sky is full of them",
+      "key": [
+        "fly."
+      ],
+      "sfx": [
+        [
+          "whoosh",
+          0.1
+        ]
+      ]
+    },
+    {
+      "line": "l02",
+      "shot": "the old rickshaw",
+      "key": [
+        "mine."
+      ],
+      "sfx": [
+        [
+          "ding",
+          "w1",
+          -4
+        ]
+      ]
+    },
+    {
+      "line": "l03",
+      "shot": "pushing it",
+      "key": [
+        "huss,",
+        "huss."
+      ]
+    },
+    {
+      "line": "l04",
+      "shot": "bazaar landing",
+      "key": [
+        "bazaar"
+      ],
+      "sfx": [
+        [
+          "whoosh",
+          0.1,
+          -3
+        ],
+        [
+          "pop",
+          "w-1",
+          -3
+        ]
+      ]
+    },
+    {
+      "line": "l05",
+      "shot": "the painted truck over the lake",
+      "key": [
+        "mangoes",
+        "mountains."
+      ],
+      "sfx": [
+        [
+          "truckhorn",
+          "w2",
+          -5
+        ]
+      ]
+    },
+    {
+      "line": "l06",
+      "shot": "the goat drives",
+      "key": [
+        "goat"
+      ],
+      "sfx": [
+        [
+          "bell",
+          "w2",
+          -3
+        ]
+      ]
+    },
+    {
+      "line": "l07",
+      "shot": "on the road",
+      "key": [
+        "road."
+      ]
+    },
+    {
+      "line": "l08",
+      "shot": "three bumps",
+      "key": [
+        "bump.",
+        "turn.",
+        "breaker."
+      ],
+      "sfx": [
+        [
+          "thud",
+          "w1"
+        ],
+        [
+          "whoosh",
+          "w3",
+          -3
+        ],
+        [
+          "boing",
+          "w-1"
+        ]
+      ]
+    },
+    {
+      "line": "l09",
+      "shot": "laughing from above",
+      "key": [
+        "laughed"
+      ]
+    },
+    {
+      "line": "l10",
+      "shot": "pushing at sunset",
+      "key": [
+        "huss,",
+        "huss."
+      ]
+    },
+    {
+      "line": "l11",
+      "shot": "the map",
+      "key": [
+        "every",
+        "heart."
+      ]
+    },
+    {
+      "line": "l12",
+      "shot": "fog",
+      "key": [
+        "fog."
+      ],
+      "sfx": [
+        [
+          "whoosh",
+          "w-1",
+          -1
+        ]
+      ]
+    },
+    {
+      "line": "l13",
+      "shot": "looking up",
+      "key": [
+        "Nobody"
+      ]
+    },
+    {
+      "line": "l14",
+      "shot": "on the roof",
+      "key": [
+        "rooftops."
+      ],
+      "sfx": [
+        [
+          "thud",
+          "w3"
+        ]
+      ]
+    },
+    {
+      "line": "l15",
+      "shot": "the washing",
+      "key": [
+        "Aunty's"
+      ],
+      "sfx": [
+        [
+          "boing",
+          "w1",
+          -2
+        ]
+      ]
+    },
+    {
+      "line": "l16",
+      "shot": "the bride",
+      "key": [
+        "bride",
+        "wedding."
+      ]
+    },
+    {
+      "line": "l17",
+      "shot": "the headlight",
+      "key": [
+        "headlight."
+      ],
+      "sfx": [
+        [
+          "horn",
+          "w-1",
+          -3
+        ]
+      ]
+    },
+    {
+      "line": "l18",
+      "shot": "full speed",
+      "key": [
+        "huss,",
+        "huss."
+      ]
+    },
+    {
+      "line": "l19",
+      "shot": "two turns",
+      "key": [
+        "Left",
+        "Right"
+      ],
+      "sfx": [
+        [
+          "horn",
+          "w1",
+          -5
+        ],
+        [
+          "horn",
+          "w6",
+          -5
+        ]
+      ]
+    },
+    {
+      "line": "l20",
+      "shot": "the wedding",
+      "key": [
+        "Nine"
+      ],
+      "sfx": [
+        [
+          "dhol",
+          "w1"
+        ],
+        [
+          "cheer",
+          0.2,
+          -3
+        ]
+      ]
+    },
+    {
+      "line": "l21",
+      "shot": "how",
+      "key": [
+        "how."
+      ]
+    },
+    {
+      "line": "l22",
+      "shot": "the answer",
+      "key": [
+        "sky.",
+        "streets."
+      ],
+      "sfx": [
+        [
+          "ding",
+          "w-1",
+          -5
+        ]
+      ]
+    },
+    {
+      "line": "l23",
+      "shot": "the morning after",
+      "key": [
+        "outside."
+      ]
+    },
+    {
+      "line": "l24",
+      "shot": "traffic",
+      "key": [
+        "road."
+      ],
+      "sfx": [
+        [
+          "horn",
+          0.3,
+          -5
+        ]
+      ]
+    },
+    {
+      "line": "l25",
+      "shot": "from above",
+      "key": [
+        "drives"
+      ]
+    },
+    {
+      "line": "l26",
+      "shot": "the goat again",
+      "key": [
+        "goat."
+      ],
+      "sfx": [
+        [
+          "whoosh",
+          0.1
+        ],
+        [
+          "bell",
+          "w-1",
+          -3
+        ]
+      ]
+    }
+  ]
+}

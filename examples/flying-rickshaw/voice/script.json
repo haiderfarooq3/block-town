@@ -1,0 +1,139 @@
+{
+  "lead": 0.08,
+  "tail": 0.7,
+  "lines": [
+    {
+      "id": "l01",
+      "text": "In this world, every rickshaw can fly.",
+      "after": 0.1
+    },
+    {
+      "id": "l02",
+      "text": "Except mine.",
+      "after": 0.16
+    },
+    {
+      "id": "l03",
+      "text": "Huss, huss, huss.",
+      "after": 0.16
+    },
+    {
+      "id": "l04",
+      "text": "Ammi flies to the bazaar in two minutes.",
+      "say": "Ummi flies to the bazaar in two minutes.",
+      "after": 0.1
+    },
+    {
+      "id": "l05",
+      "text": "The truck wala flies mangoes to the mountains.",
+      "say": "The truck wahla flies mangoes to the mountains.",
+      "after": 0.1
+    },
+    {
+      "id": "l06",
+      "text": "Even the goat has a flying rickshaw.",
+      "after": 0.2
+    },
+    {
+      "id": "l07",
+      "text": "But me? I take the road.",
+      "after": 0.1
+    },
+    {
+      "id": "l08",
+      "text": "Every bump. Every turn. Every speed breaker.",
+      "after": 0.16
+    },
+    {
+      "id": "l09",
+      "text": "The sky drivers laughed at me.",
+      "after": 0.16
+    },
+    {
+      "id": "l10",
+      "text": "Huss, huss, huss.",
+      "after": 0.16
+    },
+    {
+      "id": "l11",
+      "text": "So I learned every street by heart.",
+      "after": 0.22
+    },
+    {
+      "id": "l12",
+      "text": "Then came the fog.",
+      "after": 0.16
+    },
+    {
+      "id": "l13",
+      "text": "Nobody could see the sky.",
+      "after": 0.12
+    },
+    {
+      "id": "l14",
+      "text": "Rickshaws got stuck on rooftops.",
+      "after": 0.12
+    },
+    {
+      "id": "l15",
+      "text": "One landed in Aunty's washing.",
+      "after": 0.16
+    },
+    {
+      "id": "l16",
+      "text": "And the bride was late for her own wedding.",
+      "after": 0.2
+    },
+    {
+      "id": "l17",
+      "text": "Then she saw my headlight.",
+      "after": 0.16
+    },
+    {
+      "id": "l18",
+      "text": "Huss, huss, huss.",
+      "after": 0.14
+    },
+    {
+      "id": "l19",
+      "text": "Left at the chai stall. Right at the mango cart.",
+      "say": "Left at the chai stall. Right at the mango cart.",
+      "after": 0.14
+    },
+    {
+      "id": "l20",
+      "text": "Nine minutes. Door to door.",
+      "after": 0.2
+    },
+    {
+      "id": "l21",
+      "text": "She asked me how.",
+      "after": 0.12
+    },
+    {
+      "id": "l22",
+      "text": "I said, you know the sky. I know the streets.",
+      "after": 0.28
+    },
+    {
+      "id": "l23",
+      "text": "Next morning, I looked outside.",
+      "after": 0.12
+    },
+    {
+      "id": "l24",
+      "text": "Every rickshaw was on the road.",
+      "after": 0.14
+    },
+    {
+      "id": "l25",
+      "text": "In this world, everybody drives now.",
+      "after": 0.16
+    },
+    {
+      "id": "l26",
+      "text": "Except the goat.",
+      "after": 0.0
+    }
+  ]
+}
