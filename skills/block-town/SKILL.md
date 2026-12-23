@@ -184,6 +184,8 @@ states only what its sources say.
   `captionCaps` change it. A piece that sets `accent` (the first ones did) keeps the older look: white words, key words in the
   accent colour, at 60%. `"captionY": 0.72` on one shot in piece.json moves the caption for that shot only, for example off a
   name plate or a sign (keep it between 0.45 and 0.76, clear of the face and of the app's buttons).
+  `"captionTail": 0.45` on the last shot takes the last word away that many seconds after it is spoken (for an ending that
+  runs back into the first picture).
 - `kit.sign(text, w, h, { bg, fg, border })` for text in the world. It shrinks to fit. `double: true` = readable from both sides
   (a signpost, a banner over the street). Read every sign on the sheet.
 
@@ -202,7 +204,7 @@ states only what its sources say.
 - **Effects**, made in code (`tools/sfx.mjs`): every "huss, huss, huss" line gets soft running steps and a breath by itself
   (`"autoSfx": false` turns that off). Add more on a shot: `"sfx": [["whoosh", 0.1], ["thud", "w3"], ["cheer", "w-1", -4]]` = the name, when
   (seconds into the shot, or a word of the line), and dB. Names: pop whoosh boing thud ding sparkle step breath cheer splash
-  slurp glug pour plop ring horn truckhorn bell clockbell rocket firework sneak rip coins print chirp bat stumps dhol tick. One or two per joke is plenty; `"sfx": false` in piece.json turns all of them off.
+  slurp glug pour plop ring horn truckhorn bell clockbell rocket firework sneak rip coins print chirp pages windup rain bat stumps dhol tick. One or two per joke is plenty; `"sfx": false` in piece.json turns all of them off.
 - The mix is set to -14 LUFS with the true peak under -1 dBTP, with a short fade at the end so the loop is clean.
 
 ## 6. What is ours

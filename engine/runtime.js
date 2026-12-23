@@ -64,7 +64,7 @@ function draw(b, t) {
   // captions: one word at a time, on its spoken time; key words of the line in the accent colour
   let cur = b === beats[0] ? b.L.words[0] : null; for (const w of b.L.words) if (w.t0 <= t + 0.02) cur = w; // the very first word is up from frame 1
   const lastWord = b.L.words[b.L.words.length - 1];
-  if (cur && !(cur === lastWord && t > cur.t1 + 0.45 && b.i + 1 < beats.length)) {
+  if (cur && !(cur === lastWord && t > cur.t1 + (b.captionTail ?? (b.i + 1 < beats.length ? 0.45 : Infinity)))) {
     const a = cur === beats[0].L.words[0] ? 1 : ease((t - cur.t0) / 0.08), base = CAP.px * U, key = (b.key ?? []).some((q) => norm(q) === norm(cur.w));
     let text = cur.w.replace(/[.,!?;:]+$/, ''); if (CAP.caps) text = text.toUpperCase();
     ctx.save(); ctx.font = `800 ${Math.round(base)}px Poppins, Arial, sans-serif`; const cy = b.captionY ?? CAP.y, lim = H * cy + 0.2 * base > H * 0.45 ? 0.74 : 0.88; // the safe zone width, with a little margin (the button column sits on the right of the lower half)
