@@ -6,7 +6,7 @@ description: >-
   sound gag. Use for underdog stories where one rule everybody follows is broken by the narrator, and the narrator wins.
   Has a full Pakistan set (gali, bazaar, chai stall, rickshaws, painted trucks, street and stadium cricket, a northern
   valley, old brick cities and forts, animals, clothes). Every export is checked and ends in PASS or FAIL.
-  Original characters and places, no game assets. Free and local (three.js, Kokoro, whisper.cpp, ffmpeg).
+  Original characters and places, no game assets. Free and local (three.js, Phonon, whisper.cpp, ffmpeg).
 ---
 
 # block-town
@@ -20,7 +20,7 @@ Run everything through the CLI (`BT` = `node <skill>/bin/block-town.mjs`):
 ```
 BT doctor                          every dependency, with the fix for anything missing
 BT new <piece-dir> [--from fly]    copy an example to start from: fly (a town) or flying-rickshaw (Pakistan)
-BT voice <piece>                   Kokoro takes (am_michael, speed 1.05, then x1.45 faster and higher), word times from whisper.cpp
+BT voice <piece>                   Phonon takes (Miles, speed 1.2, then x1.3 faster and higher), word times from whisper.cpp; --only l03 = one line again, --engine kokoro = the old voice
 BT dry <piece>                     a one-second test without drawing: crashes, a camera under the ground, faces that are hidden
 BT still <piece> shots s.jpg       a contact sheet, one frame per shot. Look at it, every time
 BT still <piece> 4.6,7.2 s.jpg     frames at chosen times (use for the inside of a shot)
@@ -191,9 +191,12 @@ states only what its sources say.
 
 ## 5. Sound
 
-- **The narrator**: Kokoro `am_michael` at speed 1.05, then an `asetrate` step of x1.45, so pitch and pace go up together,
+- **The narrator**: Phonon `Miles` at speed 1.2, then an `asetrate` step of x1.3, so pitch and pace go up together,
   the way a clip sounds when it is sped up with "keep pitch" off. `--speed` and `--pitch` change it; `--pitch 1` turns the
-  step off. The lines are evened out in level, and the mix takes out rumble and adds a little clarity.
+  step off. Other voices: `--voice Preston` (low, calm) or `--voice Juniper` (a woman). `voice <piece> --only l03,l07` takes
+  single lines again in the voice the piece already has; add `--seed 1` for another reading of a line. Phonon speaks English
+  only. The voice of the first stories is still there: `--engine kokoro` (`am_michael`, 1.05, x1.45). The lines are evened
+  out in level, and the mix takes out rumble and adds a little clarity.
 - **Music**: set `"music"` in piece.json (a path to an audio file, relative to the piece) or the `BLOCK_TOWN_MUSIC` environment
   variable, and that track plays 10 LU under the voice (`musicUnder`). Only use music you have the rights to (for YouTube: a
   track from the Audio Library in YouTube Studio, credited in the description if it asks for that) and never commit it.
@@ -204,7 +207,7 @@ states only what its sources say.
 - **Effects**, made in code (`tools/sfx.mjs`): every "huss, huss, huss" line gets soft running steps and a breath by itself
   (`"autoSfx": false` turns that off). Add more on a shot: `"sfx": [["whoosh", 0.1], ["thud", "w3"], ["cheer", "w-1", -4]]` = the name, when
   (seconds into the shot, or a word of the line), and dB. Names: pop whoosh boing thud ding sparkle step breath cheer splash
-  slurp glug pour plop ring horn truckhorn bell clockbell rocket firework sneak rip coins print chirp hic achoo baa pages windup rain bat stumps dhol tick. One or two per joke is plenty; `"sfx": false` in piece.json turns all of them off.
+  slurp glug pour plop ring horn truckhorn bell clockbell rocket firework sneak rip coins print chirp hic achoo baa woof moo meow squawk coo babble shutter pages windup rain genset gensetdie bat stumps dhol tick. One or two per joke is plenty; `"sfx": false` in piece.json turns all of them off.
 - The mix is set to -14 LUFS with the true peak under -1 dBTP, with a short fade at the end so the loop is clean.
 
 ## 6. What is ours
@@ -220,6 +223,6 @@ video, and never rip a song out of someone else's video.
   `engine/camera.js`, `engine/pakistan.js` (vehicles, painting), `engine/pakistan-places.js` (streets, shops, cricket, mountains, animals,
   clothes), `engine/pakistan-shaadi.js` (the wedding), `engine/pakistan-tales.js` (folk tales, history props), `engine/runtime.js` (timeline, cuts, captions, SRT).
 - `tools/render.mjs` (still, check, export), `tools/qa.mjs` (the checks on a finished file; `node tools/qa.mjs any.mp4` works too),
-  `tools/mix.mjs`, `tools/sfx.mjs`, `tools/score.mjs`, `tools/voice.mjs`, `tools/align.mjs`, `tools/kokoro_lines.py`.
+  `tools/mix.mjs`, `tools/sfx.mjs`, `tools/score.mjs`, `tools/voice.mjs`, `tools/align.mjs`, `tools/phonon_lines.py` (the voice), `tools/kokoro_lines.py` (the older one).
 - `examples/fly/` ("everybody can fly"), `examples/flying-rickshaw/` ("every rickshaw can fly. Except mine.") and
   `examples/pakistan-room/` (one still of every Pakistani scene, `docs/pakistan-scenes.jpg`).

@@ -16,8 +16,9 @@ Write-up: https://haiderfarooq.dev/blog/block-town-in-this-world-story-shorts-in
 ## How it works
 
 - three.js + Canvas 2D in headless Chromium draw the town and the people, one shot per line of the script
-- Kokoro (local) reads the lines, then the take is sped up x1.45 with the pitch going up with it (the trick behind the
-  quick, slightly high narrators of these stories); whisper.cpp times every word for the captions
+- Phonon (a small local voice model, runs on the CPU) reads the lines, then the take is sped up x1.3 with the pitch going up
+  with it (the trick behind the quick, slightly high narrators of these stories); whisper.cpp times every word for the captions.
+  The first stories used Kokoro, and `--engine kokoro` still does
 - background music: point `"music"` in piece.json (or `BLOCK_TOWN_MUSIC`) at a track you have the rights to, e.g. one
   from the YouTube Audio Library, and it plays under the story; without one, a warm storytime bed written in code (pad,
   bell-piano tune, bass, soft beat). Either way it sits 10 LU under the voice so it is heard on a phone, mixed to about
@@ -36,8 +37,10 @@ Write-up: https://haiderfarooq.dev/blog/block-town-in-this-world-story-shorts-in
 1. Clone into `~/.claude/skills/block-town` (or a project's `.claude/skills/`), then run `npm install` and
    `npx playwright install chromium` in that folder.
 2. Node 18+ and ffmpeg on PATH.
-3. Kokoro: `pip install kokoro-onnx soundfile`, put `kokoro-v1.0.onnx` and `voices-v1.0.bin` in
-   `~/.cache/kokoro/models` and `~/.cache/kokoro/voices` (or set `KOKORO_DIR`), and set `KOKORO_PY` to that Python.
+3. The voice: `python -m venv ~/.cache/phonon/venv`, then `pip install ptts==0.10.0 soundfile` with that venv's pip (or set
+   `PHONON_PY` to a Python that has both). The model (65 MB) downloads itself the first time.
+   Only for the older voice (`--engine kokoro`): `pip install kokoro-onnx soundfile`, put `kokoro-v1.0.onnx` and
+   `voices-v1.0.bin` in `~/.cache/kokoro/models` and `~/.cache/kokoro/voices` (or set `KOKORO_DIR`), and set `KOKORO_PY`.
 4. whisper.cpp: `whisper-cli` and `ggml-base.en.bin` in `~/.cache/whisper/` (or set `WHISPER_CLI` and `WHISPER_MODEL`).
 5. `node bin/block-town.mjs doctor` lists anything still missing.
 

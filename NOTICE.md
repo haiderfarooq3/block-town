@@ -5,7 +5,8 @@ block-town is MIT licensed (see LICENSE). Its 3D base comes from metaphor-reel, 
 
 - three.js (MIT), installed by `npm install`, draws the town and the people.
 - Playwright (Apache-2.0), installed by `npm install`, drives headless Chromium.
-- Kokoro (kokoro-onnx, MIT; Kokoro-82M weights, Apache-2.0), installed separately, for the voice.
+- Phonon (`ptts`; the 31m English model and its voices by Gradium, Apache-2.0), installed separately, for the voice.
+- Kokoro (kokoro-onnx, MIT; Kokoro-82M weights, Apache-2.0), installed separately, only for `--engine kokoro`.
 - whisper.cpp (MIT), installed separately, for word timing.
 - ffmpeg (LGPL/GPL builds), installed separately, for encoding.
 
