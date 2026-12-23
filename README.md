@@ -27,7 +27,7 @@ Write-up: https://haiderfarooq.dev/blog/block-town-in-this-world-story-shorts-in
   place on a shot
 - `dry` runs the whole story in Node in about a second and reports crashes and hidden faces before anything is drawn
 - `export` ends with a check of the finished file: size, frame rate, length, no black or frozen frames, loudness (-14 LUFS,
-  peak under -1 dBTP), captions inside the safe zone and word for word the script, no gambling or crypto words and no brand names (in the
+  peak under -1 dBTP), captions inside the safe zone and word for word the script, no gambling, betting or crypto words and no game names (in the
   lines, on signs and in the title and description next to it), a sources file, and it saves a contact
   sheet of stills next to the video. The last line is `CHECK: PASS` or `CHECK: FAIL`.
 

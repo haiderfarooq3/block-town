@@ -51,13 +51,14 @@ code is 0 for PASS and 1 for FAIL, and every line says what to fix. It looks at:
 | hook: a word on screen and movement in the first 0.4 s | captions: the .srt is the script, word for word, in time |
 | ending: 0.25 to 2 s after the last word | sources: see below |
 | crisp: sharp edges and a full range of light in every beat | a contact sheet is saved next to the export |
-| words: nothing about gambling or crypto and no brand name, in the lines, the title or on a sign | the same for title.txt, description.txt, caption.txt, tags.txt and pinned-comment.txt next to it |
+| words: nothing about gambling, betting or crypto and no game's name, in the lines, the title or on a sign | the same for title.txt, description.txt, caption.txt, tags.txt and pinned-comment.txt next to it |
 
 Then **look at the sheet** (`<out>-sheet.jpg`: the first frame, one still per beat, the last frame). A person would stop on:
 a face you can't read, a prop floating or sticking through something, a wrong word on a sign, a joke that isn't visible.
 
-The word check stops things like a bingo hall, a lottery ticket or the name of a game. If a word is harmless in your story, let
-it through with `"allow": ["word"]` in piece.json.
+The word check stops things like a bingo hall, a lottery ticket or the name of a game: the list is in `tools/words.mjs`, in
+English and Urdu. A story really about a game can let its name through with `"allow": ["Minecraft"]` in piece.json.
+Gambling, betting and crypto can never be allowed: use other words.
 
 `sources.md`: a made-up story needs the line `No facts to check: a made-up story ...`. A story that states facts (history,
 a place, a record) needs `"facts": true` in piece.json, at least 2 source links, and the date they were checked

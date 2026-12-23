@@ -25,16 +25,8 @@ export function checkSources(file, o = {}) {
   if (!dated) return { ok: false, detail: `${urls.size} links but no date: add "Checked: ${new Date().toLocaleDateString('en-CA')}"` };
   return { ok: true, detail: `${urls.size} links on ${hosts.size} site(s), dated${hosts.size < 2 ? ' (all on one site: add a second site if you can)' : ''}` };
 }
-// words that do not belong in these stories: gambling and crypto (limited or taken down on the platforms, and no topic for
-// a story that looks made for kids) and the name of a game or brand. "allow": ["word"] in piece.json lets one through.
-export const AVOID = [['gambling', /\b(bingo|casinos?|lotter(?:y|ies)|jackpots?|roulette|poker|blackjack|slot machines?|gambl(?:e|es|ed|er|ers|ing)|betting|sportsbooks?|bookies?|satta|satte?baaz\w*)\b/gi], ['crypto', /\b(bitcoins?|crypto\w*|memecoins?|ethereum|nfts?)\b/gi], ['a brand name', /\b(roblox|minecraft|fortnite)\b/gi]];
-export function checkWords(texts, allow = []) {
-  const ok = new Set(allow.map((w) => String(w).toLowerCase())), hits = [];
-  for (const [where, t] of texts) if (t) for (const [kind, re] of AVOID) for (const m of String(t).matchAll(re)) if (!ok.has(m[0].toLowerCase())) hits.push(`"${m[0]}" (${kind}) in ${where}`);
-  const u = [...new Set(hits)]; return u.length ? { ok: false, detail: `${u.slice(0, 5).join('; ')}${u.length > 5 ? ` and ${u.length - 5} more` : ''}: change it, or allow it with "allow" in piece.json` } : { ok: true, detail: 'nothing about gambling or crypto, no brand names' };
-}
-// the words a story draws on signs and boards: the text in quotes, comments left out
-export const quoted = (code) => [...String(code).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[\s;{}(,])\/\/.*$/gm, '$1').matchAll(/(['"`])((?:\\.|(?!\1)[^\\])*)\1/g)].map((m) => m[2]).join(' | ');
+// words that never belong in a video (gambling, betting, crypto) and names of games: tools/words.mjs
+export { AVOID, checkWords, quoted, strings, postTexts } from './words.mjs';
 // captions against the script: every line, word for word, in order, in time
 export function checkCaptions(srtText, scriptLines, dur) {
   if (srtText == null) return { ok: false, detail: 'no caption file' }; const C = parseSrt(srtText), want = scriptLines.map(plain).join(' ').split(' '), got = C.map((c) => c.text).join(' ').split(' ').filter(Boolean);
@@ -45,7 +37,9 @@ export function checkCaptions(srtText, scriptLines, dur) {
 export function contactSheet(file, out, o = {}) {
   const n = o.frames, fps = o.fps, T = o.times?.length ? [0, ...o.times, (n - 1) / fps] : Array.from({ length: 24 }, (_, i) => (i * (n - 1)) / 23 / fps), F = [...new Set(T.map((t) => Math.max(0, Math.min(n - 1, Math.round(t * fps)))))].sort((a, b) => a - b), cols = o.cols ?? Math.min(8, Math.ceil(Math.sqrt(F.length * 1.9))), rows = Math.ceil(F.length / cols), w = o.width ?? 240;
   const font = ['../engine/fonts/Poppins-Bold.ttf', '../fonts/Poppins-Bold.ttf', '../engine/fonts/Inter-Bold.ttf'].map((f) => path.resolve(HERE, f)).find((f) => fs.existsSync(f)), label = font ? `,drawtext=fontfile=${path.basename(font)}:text='%{pts\\:hms}':x=6:y=h-24:fontsize=15:fontcolor=white:box=1:boxcolor=black@0.6:boxborderw=4` : '';
-  const r = spawnSync(FF, ['-y', '-v', 'error', '-i', path.resolve(file), '-vf', `select='${F.map((f) => `eq(n,${f})`).join('+')}',scale=${w}:-2${label},tile=${cols}x${rows}:padding=6:margin=6:color=white`, '-fps_mode', 'passthrough', '-frames:v', '1', '-q:v', '3', path.resolve(out)], { encoding: 'utf8', cwd: font ? path.dirname(font) : undefined });
+  const go = (label) => spawnSync(FF, ['-y', '-v', 'error', '-i', path.resolve(file), '-vf', `select='${F.map((f) => `eq(n,${f})`).join('+')}',scale=${w}:-2${label},tile=${cols}x${rows}:padding=6:margin=6:color=white`, '-fps_mode', 'passthrough', '-frames:v', '1', '-q:v', '3', path.resolve(out)], { encoding: 'utf8', cwd: font ? path.dirname(font) : undefined });
+  // some ffmpeg builds (Homebrew's) can't draw text: then the sheet comes without the times
+  let r = go(label); if (r.status !== 0 && label) r = go('');
   return r.status === 0 ? { ok: true, detail: out } : { ok: false, detail: (r.stderr || 'ffmpeg failed').trim().split('\n').pop() };
 }
 
