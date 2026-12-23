@@ -107,7 +107,9 @@ order, so set every position from `t` and `u`, and hide everybody at the start o
 - **Sky**: `kit.sky('day' | 'dawn' | 'storm' | 'night' | 'snow' | 'fog')` in each shot. `kit.light([x, y, z], span)` = where the
   shadows are drawn (the subject, 7 to 12 for people, 16 to 20 for a street).
 - **Effects** (call them inside a shot): dust, steps (running feet), confetti, streak, smoke (steam: color '#ffffff'),
-  splash, `bubble(person, 'PIZZA!', t0)` = a thought bubble that pops up, `bubble(person, { board: '150' }, t0)` = a board.
+  splash (color, color2), `bubble(person, 'PIZZA!', t0)` = a thought bubble that pops up, `bubble(person, { board: '150' }, t0)` = a board.
+  Fireworks: `const SHOW = kit.fireworkShow({ from: 0, to: 4 })` once, then in a shot `const f = kit.fireworks(t, SHOW); kit.flash(f.k, f.color)`
+  (the flash lights the town with every burst). Put them in open sky: a tower or a roof in front hides them.
 
 ### The camera: call one of these last
 
@@ -200,7 +202,7 @@ states only what its sources say.
 - **Effects**, made in code (`tools/sfx.mjs`): every "huss, huss, huss" line gets soft running steps and a breath by itself
   (`"autoSfx": false` turns that off). Add more on a shot: `"sfx": [["whoosh", 0.1], ["thud", "w3"], ["cheer", "w-1", -4]]` = the name, when
   (seconds into the shot, or a word of the line), and dB. Names: pop whoosh boing thud ding sparkle step breath cheer splash
-  slurp glug pour plop ring horn truckhorn bell bat stumps dhol tick. One or two per joke is plenty; `"sfx": false` in piece.json turns all of them off.
+  slurp glug pour plop ring horn truckhorn bell clockbell rocket firework bat stumps dhol tick. One or two per joke is plenty; `"sfx": false` in piece.json turns all of them off.
 - The mix is set to -14 LUFS with the true peak under -1 dBTP, with a short fade at the end so the loop is clean.
 
 ## 6. What is ours

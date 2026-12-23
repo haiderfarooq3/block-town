@@ -150,7 +150,35 @@ export function addTown(kit) {
   function streak(a, b, r = 0.08) { const A = V(...a), d = V(...b).sub(A), L = d.length(); if (L < 0.05) return; const m = take('streak', () => new T.Mesh(new T.CylinderGeometry(1, 0.12, 1, 10, 1, true), streakMat)); m.position.copy(A).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(up, d.normalize()); m.scale.set(r, L, r); }
   // smoke or steam rising from a point (steam: color '#ffffff')
   function smoke(t, [x, y, z], o = {}) { const n = o.n ?? 10, mat = (lit['smoke' + (o.color ?? '')] ??= new T.MeshStandardMaterial({ color: o.color ?? '#9aa0aa', transparent: true, opacity: o.opacity ?? 0.5, depthWrite: false, roughness: 1, emissive: o.color ?? '#9aa0aa', emissiveIntensity: 0.3 })); for (let i = 0; i < n; i++) { const q = (t * (o.speed ?? 0.5) + i / n) % 1, m = cubes('smoke' + (o.color ?? ''), mat); m.position.set(x + Math.sin(i * 2.4 + t * 1.3) * 0.12 * (1 + q * 2), y + q * (o.h ?? 1.4), z + Math.cos(i * 1.7 + t) * 0.1 * (1 + q * 2)); m.rotation.set(i + t, i * 2 + t * 0.7, 0); m.scale.setScalar((o.s ?? 0.16) * (0.5 + q) * Math.sin(Math.PI * Math.min(1, q * 1.05 + 0.05))); } }
-  function splash(t, t0, [x, y, z], o = {}) { const k = t - t0; if (k < 0 || k > 1.1) return; for (let i = 0; i < (o.n ?? 26); i++) { const a = hash(i, 5) * 6.28, v = 1 + hash(i, 6) * 2.4, h = y + (4 + hash(i, 7) * 4.5) * k - 9.8 * k * k; if (h < y - 0.1) continue; const m = cubes('drop' + (i % 2), litMat(i % 2 ? '#bfe8ff' : (o.color ?? '#6cc5ff'))); m.position.set(x + Math.cos(a) * v * k, h, z + Math.sin(a) * v * k); m.scale.setScalar(0.16 * (1 - k * 0.6)); m.rotation.set(i, t * 4, 0); } }
+  function splash(t, t0, [x, y, z], o = {}) { const k = t - t0; if (k < 0 || k > 1.1) return; for (let i = 0; i < (o.n ?? 26); i++) { const a = hash(i, 5) * 6.28, v = 1 + hash(i, 6) * 2.4, h = y + (4 + hash(i, 7) * 4.5) * k - 9.8 * k * k; if (h < y - 0.1) continue; const c = i % 2 ? o.color2 ?? '#bfe8ff' : o.color ?? '#6cc5ff', m = cubes('drop' + c, litMat(c)); m.position.set(x + Math.cos(a) * v * k, h, z + Math.sin(a) * v * k); m.scale.setScalar(0.16 * (1 - k * 0.6)); m.rotation.set(i, t * 4, 0); } }
+
+  // fireworks(t, shots): every rocket in the air at t, with a climb, a ball of sparks with short tails, and a fade. A shot is
+  // { t0: when it bursts, at: [x, y, z], r: 4, color, color2, kind: 'ball' | 'ring' | 'willow', s: size of the sparks }.
+  // It gives back how bright the sky is right now, so a burst can light the town:  const f = kit.fireworks(t, SHOW); kit.flash(f.k, f.color);
+  // fireworkShow({ from, to, every, x: [a, b], y: [a, b], z: [a, b] }) makes a list of shots (the same one every time).
+  const SPARKS = 6000, FW = ['#ff5470', '#ffd23f', '#4be39a', '#58c8ff', '#ff8fe0', '#ffa03c', '#b18cff'], fwC = {}, fwCol = (c) => (fwC[c] ??= new T.Color(c)), spM = new T.Matrix4(), spC = new T.Color(); let sparks = null, ns = 0;
+  const spark = (x, y, z, s, c, k) => { if (ns >= SPARKS || s <= 0 || k <= 0.01) return; sparks.setMatrixAt(ns, spM.makeScale(s, s, s).setPosition(x, y, z)); sparks.setColorAt(ns++, spC.copy(c).multiplyScalar(k)); };
+  function fireworkShow(o = {}) { const { from = 0, to = 4, every = 0.35, x = [-14, 14], y = [13, 21], z = [-46, -40], seed = 1, colors = FW } = o, out = [], pickR = (r, i, k) => r[0] + (r[1] - r[0]) * hash(i + seed * 17, k); for (let i = 0, q = from; q < to; i++, q += every * (0.6 + 0.8 * hash(i, seed + 3))) out.push({ t0: q, at: [pickR(x, i, 11), pickR(y, i, 12), pickR(z, i, 13)], r: (o.r ?? 4) * (0.75 + 0.5 * hash(i, seed + 4)), color: colors[Math.floor(hash(i, seed + 5) * colors.length)], color2: hash(i, seed + 6) > 0.55 ? '#ffffff' : colors[Math.floor(hash(i, seed + 7) * colors.length)], kind: ['ball', 'ball', 'willow', 'ring', 'ball'][Math.floor(hash(i, seed + 8) * 5)], s: o.s ?? 1, seed: i + seed * 31 }); return out; }
+  function fireworks(t, shots) {
+    if (!sparks) { sparks = new T.InstancedMesh(new T.IcosahedronGeometry(1, 0), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false }), SPARKS); sparks.frustumCulled = false; sparks.renderOrder = 3; scene.add(sparks); }
+    let k = 0; const col = new T.Color(0, 0, 0), W1 = fwCol('#ffffff'), G1 = fwCol('#ffdf9a');
+    shots.forEach((f, i) => {
+      const a = t - f.t0, rise = f.rise ?? 0.9, will = f.kind === 'willow', life = f.life ?? (will ? 2.5 : 1.8), r = f.r ?? 4, [x, y, z] = f.at, sd = f.seed ?? i, s0 = 0.17 * Math.sqrt(r / 4) * (f.s ?? 1); if (a < -rise || a > life) return;
+      const c1 = fwCol(will ? '#ffc861' : f.color ?? FW[sd % 7]), c2 = fwCol(f.color2 ?? f.color ?? FW[(sd + 3) % 7]);
+      if (a < 0) { for (let j = 0; j < 9; j++) { const v = 1 + a / rise - j * 0.02; if (v < 0) break; spark(x + Math.sin(v * 21 + sd) * 0.14 * (1 - v), y - (f.climb ?? 15) * (1 - v) ** 2, z, s0 * (1 - j / 10), G1, 1.8 * (1 - j / 9)); } return; }
+      const fl = Math.exp(-a * 5) * Math.min(1.4, r / 4); k += fl; col.r += c1.r * fl; col.g += c1.g * fl; col.b += c1.b * fl; if (a < 0.28) spark(x, y, z, r * (0.18 + a * 0.9), c1, 0.75 * (1 - a / 0.28));
+      const n = f.n ?? (f.kind === 'ring' ? 40 : 90), R = (q) => r * (1 - Math.exp(-q * (will ? 2 : 3.1))), g = will ? 1.25 : 0.7, tl = 0.4 + sd;
+      for (let m = 0; m < n; m++) {
+        let dx, dy, dz; if (f.kind === 'ring') { const w = (m / n) * 6.2832; dx = Math.cos(w); dy = Math.sin(w) * Math.cos(tl); dz = Math.sin(w) * Math.sin(tl); } else { dy = 1 - (2 * (m + 0.5)) / n; const q = Math.sqrt(1 - dy * dy), w = m * 2.399963 + sd; dx = Math.cos(w) * q; dz = Math.sin(w) * q; }
+        const inner = !will && f.kind !== 'ring' && m % 3 === 0, sp = (inner ? 0.55 : 1) * (0.88 + 0.24 * hash(m, sd + 1)), c = inner ? c2 : c1, fade = (1 - a / life) ** 1.25 * (a > life * 0.4 ? 0.55 + 0.45 * Math.sin(t * 43 + m * 7) : 1);
+        for (let j = 0; j < (will ? 6 : 4); j++) { const q = a - j * 0.045; if (q < 0) break; const d = R(q) * sp; spark(x + dx * d, y + dy * d - g * q * q, z + dz * d, s0 * (1 - j * 0.15), a < 0.1 && !j ? W1 : c, (j ? 0.95 : 2.1) * fade * (1 - j * 0.15)); }
+      }
+    });
+    sparks.count = ns; sparks.visible = ns > 0; sparks.instanceMatrix.needsUpdate = true; if (sparks.instanceColor) sparks.instanceColor.needsUpdate = true;
+    return { k: Math.min(1.6, k), color: k > 0 ? col.multiplyScalar(1 / k) : W1.clone() };
+  }
+  // flash(k, color): for this frame only, the light is stronger and tinted (a firework, lightning)
+  let lit0 = null; function flash(k, color = '#ffffff') { if (!(k > 0)) return; lit0 ??= { h: hemi.intensity, s: sun.intensity, hc: hemi.color.clone(), sc: sun.color.clone() }; const c = new T.Color(color); hemi.intensity = lit0.h * (1 + 0.5 * k); sun.intensity = lit0.s * (1 + 0.7 * k); hemi.color.copy(lit0.hc).lerp(c, Math.min(0.5, k * 0.45)); sun.color.copy(lit0.sc).lerp(c, Math.min(0.6, k * 0.5)); }
 
   // bubble(who, what, t0): a thought bubble (or a board) that pops up over a head and always faces the camera.
   // what: a short text, or { board: 'text' } for a dark number board (o.color is its frame). o: s size, left, up, t1
@@ -180,7 +208,7 @@ export function addTown(kit) {
   function stage(name, fn) { const had = new Set(scene.children), out = fn(); const g = new T.Group(); g.name = name; for (const c of [...scene.children]) if (!had.has(c)) g.add(c); scene.add(g); g.visible = false; stages[name] = g; return out; }
   function show(name) { if (!stages[name]) throw new Error(`show('${name}'): no stage with that name (have: ${Object.keys(stages).join(', ')})`); for (const [k, g] of Object.entries(stages)) g.visible = k === name; }
   // called by the runtime around every frame
-  function begin() { for (const P of Object.values(pool)) for (const m of P) m.visible = false; used = {}; wants.length = 0; }
+  function begin() { for (const P of Object.values(pool)) for (const m of P) m.visible = false; used = {}; wants.length = 0; ns = 0; if (sparks) sparks.visible = false; if (lit0) { hemi.intensity = lit0.h; sun.intensity = lit0.s; hemi.color.copy(lit0.hc); sun.color.copy(lit0.sc); lit0 = null; } }
   function end(t) { placeBubbles(t); clouds.rotation.y = t * 0.0035; dome.position.copy(camera.position); kit.blinkAll?.(t); }
-  return Object.assign(kit, { sky, sign, textTex, road, house, btree: tree, lamp, building, pane, fence, bush, scatter, bench, winMat, lampMat, glowMat, leafMat, stars, moon, halo, clouds, dust, steps, confetti, streak, smoke, splash, bubble, stage, show, stages, begin, end });
+  return Object.assign(kit, { sky, sign, textTex, road, house, btree: tree, lamp, building, pane, fence, bush, scatter, bench, winMat, lampMat, glowMat, leafMat, stars, moon, halo, clouds, dust, steps, confetti, streak, smoke, splash, fireworks, fireworkShow, flash, bubble, stage, show, stages, begin, end });
 }

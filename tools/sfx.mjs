@@ -5,6 +5,7 @@
 //              [name, when, dB]: when = seconds after the shot starts, or "w3" = when word 3 of the line starts
 //              ("w-1" = the last word). dB is optional (0 = normal, -6 = softer).
 // names: pop whoosh boing thud ding sparkle step breath cheer splash slurp glug pour plop ring horn truckhorn bell bat stumps dhol tick
+//        clockbell (a big tower bell, one strike) rocket (a firework going up) firework (the bang and its crackle)
 //   usage: node tools/sfx.mjs <piece>   writes <piece>/renders/sfx.wav (mix.mjs does this on its own)
 import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL } from 'node:url';
 const SR = 48000, TAU = Math.PI * 2;
@@ -39,9 +40,13 @@ const MAKE = {
   bat: () => { const b = noiseBand(buf(0.2), () => 2600, 0.8, (t) => 0.9 * env(t, 0.0005, 0.006), 51); for (const [f, g, d] of [[620, 1, 0.03], [1240, 0.6, 0.02], [2150, 0.35, 0.012]]) tone(b, () => f, (t) => g * env(t, 0.0005, d)); return b; },
   stumps: () => { const b = buf(0.8), r = rng(61); for (let i = 0; i < 6; i++) { const f = 760 + r() * 640, s = buf(0.14); tone(s, () => f, (t) => env(t, 0.0006, 0.022)); tone(s, () => f * 2.4, (t) => 0.4 * env(t, 0.0006, 0.011)); add(b, s, [0, 0.035, 0.09, 0.2, 0.31, 0.46][i], [1, 0.8, 0.7, 0.45, 0.35, 0.22][i]); } return b; },
   dhol: () => { const b = buf(1.3); [[0, 1, 0], [0.18, 0.5, 1], [0.3, 0.5, 1], [0.42, 0.9, 0], [0.6, 0.5, 1], [0.72, 1, 0], [0.84, 0.6, 1]].forEach(([at, g, hi]) => { const s = buf(0.34); if (hi) { tone(s, () => 420, (t) => 0.7 * env(t, 0.001, 0.03)); noiseBand(s, () => 2400, 1, (t) => 0.4 * env(t, 0.001, 0.012), 71); } else { tone(s, (t) => 78 + 60 * Math.exp(-t * 40), (t) => env(t, 0.002, 0.09)); noiseBand(s, () => 600, 1, (t) => 0.4 * env(t, 0.001, 0.014), 73); } add(b, s, at, g); }); return b; },
-  tick: () => tone(buf(0.05), () => 1900, (t) => env(t, 0.0008, 0.007))
+  tick: () => tone(buf(0.05), () => 1900, (t) => env(t, 0.0008, 0.007)),
+  // one strike of a tower bell: the partials of a real bell (hum, prime, minor third, fifth, octave) that die away at their own speed
+  clockbell: () => { const b = buf(3.4), f0 = 174; for (const [r, g, d] of [[0.5, 0.5, 1.3], [1, 1, 1.0], [1.19, 0.6, 0.8], [1.5, 0.3, 0.6], [2, 0.8, 0.65], [2.52, 0.32, 0.4], [3.01, 0.28, 0.3], [4.1, 0.18, 0.18], [5.4, 0.1, 0.1]]) { tone(b, () => f0 * r, (t) => g * env(t, 0.003, d)); tone(b, () => f0 * r * 1.0035, (t) => 0.4 * g * env(t, 0.003, d)); } return noiseBand(b, () => 1700, 1.1, (t) => 0.9 * env(t, 0.0008, 0.016), 81); },
+  rocket: () => { const g = (t) => (t > 0.9 ? 0 : Math.sin((t / 0.9) * Math.PI) ** 0.7), b = tone(buf(0.95), (t) => 640 + 2300 * (t / 0.9) ** 1.4 + 40 * Math.sin(t * 92), (t) => 0.5 * g(t)); return noiseBand(b, (t) => 1900 + 2600 * t, 2, (t) => 0.4 * g(t), 91); },
+  firework: () => { const b = noiseBand(tone(buf(1.9), (t) => 46 + 74 * Math.exp(-t * 15), (t) => env(t, 0.002, 0.2)), (t) => 1500 - 1000 * Math.min(1, t * 3), 0.7, (t) => 0.9 * env(t, 0.001, 0.1), 95), r = rng(97); for (let i = 0; i < 44; i++) { const f = 3600 + r() * 3200, at = 0.26 + r() ** 0.8 * 1.3; add(b, noiseBand(buf(0.03), () => f, 1.4, (t) => env(t, 0.0004, 0.004), 100 + i), at, 0.34 * (1 - (at - 0.26) / 1.7)); } return b; }
 };
-const BASE = { step: -9, breath: -15, whoosh: -5, cheer: -3, dhol: -2, tick: -6 }; // how loud each one sits before the mix
+const BASE = { step: -9, breath: -15, whoosh: -5, cheer: -3, dhol: -2, tick: -6, clockbell: -2, rocket: -13, firework: -3 }; // how loud each one sits before the mix
 export const SFX_NAMES = Object.keys(MAKE);
 const cache = {};
 export function sound(name) { if (!MAKE[name]) throw new Error(`no sound effect called "${name}" (have: ${SFX_NAMES.join(', ')})`); return (cache[name] ??= (() => { const b = MAKE[name](); let pk = 0; for (const v of b) pk = Math.max(pk, Math.abs(v)); const k = 10 ** ((BASE[name] ?? 0) / 20) / (pk || 1), n = b.length, f = Math.min(240, n >> 2); for (let i = 0; i < n; i++) b[i] *= k * Math.min(1, (n - i) / f); return b; })()); }
