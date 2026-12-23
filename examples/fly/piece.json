@@ -1,7 +1,6 @@
 {
  "title": "In this world, everybody can fly",
  "width": 1080, "height": 1920, "fps": 30, "ss": 1.6,
- "captionY": 0.6, "captionPx": 128, "accent": "#ffd23f",
  "score": "story", "crf": 16,
  "shots": [
   { "line": "l01", "shot": "night sky", "key": ["fly."] },
@@ -12,7 +11,7 @@
   { "line": "l06", "shot": "pizza", "key": ["pizza"] },
   { "line": "l07", "shot": "fridge", "key": ["fridge."] },
   { "line": "l08", "shot": "dog", "key": ["dog."] },
-  { "line": "l09", "shot": "bingo", "key": ["bingo."] },
+  { "line": "l09", "shot": "karate", "key": ["karate."] },
   { "line": "l10", "shot": "dawn", "key": ["me."] },
   { "line": "l11", "shot": "hill run", "key": ["huss,", "huss."] },
   { "line": "l12", "shot": "montage", "key": ["day."] },

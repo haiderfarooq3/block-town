@@ -51,9 +51,13 @@ code is 0 for PASS and 1 for FAIL, and every line says what to fix. It looks at:
 | hook: a word on screen and movement in the first 0.4 s | captions: the .srt is the script, word for word, in time |
 | ending: 0.25 to 2 s after the last word | sources: see below |
 | crisp: sharp edges and a full range of light in every beat | a contact sheet is saved next to the export |
+| words: nothing about gambling or crypto and no brand name, in the lines, the title or on a sign | the same for title.txt, description.txt, caption.txt, tags.txt and pinned-comment.txt next to it |
 
 Then **look at the sheet** (`<out>-sheet.jpg`: the first frame, one still per beat, the last frame). A person would stop on:
 a face you can't read, a prop floating or sticking through something, a wrong word on a sign, a joke that isn't visible.
+
+The word check stops things like a bingo hall, a lottery ticket or the name of a game. If a word is harmless in your story, let
+it through with `"allow": ["word"]` in piece.json.
 
 `sources.md`: a made-up story needs the line `No facts to check: a made-up story ...`. A story that states facts (history,
 a place, a record) needs `"facts": true` in piece.json, at least 2 source links, and the date they were checked
@@ -64,7 +68,7 @@ a place, a record) needs `"facts": true` in piece.json, at least 2 source links,
 1. **The rule** (line 1, under 3 seconds): "In this world, everybody can ___." Then "Except me." Then the gag ("Huss, huss, huss.").
    The first frame already shows the rule, big and moving: that is the hook.
 2. **The rule everywhere** (3 to 6 short lines): show the rule in funny everyday places. Kids fly to school. Dads fly to
-   work. Grandma flies to bingo. Each line is one picture and one joke. The last one is the biggest.
+   work. Grandma flies to karate. Each line is one picture and one joke. The last one is the biggest.
 3. **"But not me."** The narrator does the hard thing instead (running, climbing, swimming). The gag again.
 4. **The montage** (one line, three cuts): "Up the hill. Around the lake. Day by day." Dawn, day, night.
 5. **The big day** (1 or 2 lines): a named event, and everybody laughs at the narrator.
@@ -175,8 +179,10 @@ states only what its sources say.
 - Captions follow the trend: capitals, yellow with a thick dark outline, the key words of a line (piece.json `key`) in green,
   116 px at 66% of the height, one word at a time on its spoken time. `captionColor`, `captionKey`, `captionPx`, `captionY` and
   `captionCaps` change it. A piece that sets `accent` (the first ones did) keeps the older look: white words, key words in the
-  accent colour, at 60%.
-- `kit.sign(text, w, h, { bg, fg, border })` for text in the world. It shrinks to fit. Read every sign on the sheet.
+  accent colour, at 60%. `"captionY": 0.72` on one shot in piece.json moves the caption for that shot only, for example off a
+  name plate or a sign (keep it between 0.45 and 0.76, clear of the face and of the app's buttons).
+- `kit.sign(text, w, h, { bg, fg, border })` for text in the world. It shrinks to fit. `double: true` = readable from both sides
+  (a signpost, a banner over the street). Read every sign on the sheet.
 
 ## 5. Sound
 

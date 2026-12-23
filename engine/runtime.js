@@ -67,9 +67,9 @@ function draw(b, t) {
   if (cur && !(cur === lastWord && t > cur.t1 + 0.45 && b.i + 1 < beats.length)) {
     const a = cur === beats[0].L.words[0] ? 1 : ease((t - cur.t0) / 0.08), base = CAP.px * U, key = (b.key ?? []).some((q) => norm(q) === norm(cur.w));
     let text = cur.w.replace(/[.,!?;:]+$/, ''); if (CAP.caps) text = text.toUpperCase();
-    ctx.save(); ctx.font = `800 ${Math.round(base)}px Poppins, Arial, sans-serif`; const lim = H * CAP.y + 0.2 * base > H * 0.45 ? 0.74 : 0.88; // the safe zone width, with a little margin (the button column sits on the right of the lower half)
+    ctx.save(); ctx.font = `800 ${Math.round(base)}px Poppins, Arial, sans-serif`; const cy = b.captionY ?? CAP.y, lim = H * cy + 0.2 * base > H * 0.45 ? 0.74 : 0.88; // the safe zone width, with a little margin (the button column sits on the right of the lower half)
     const fit = Math.min(1, (W * lim) / 1.18 / Math.max(1, ctx.measureText(text).width)); ctx.restore(); // 1.18 = the pop-in scale on a word's first frames
-    const px = base * fit * (1 + 0.18 * (1 - a)), y = H * CAP.y;
+    const px = base * fit * (1 + 0.18 * (1 - a)), y = H * cy;
     const w = outlined(text, W / 2, y, px, key ? CAP.key : CAP.base); boxes.push({ kind: 'caption', text, word: cur.w, x: W / 2 - w / 2, y: y - px, w, h: px * 1.2 });
   }
 }

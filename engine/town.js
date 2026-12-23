@@ -60,8 +60,11 @@ export function addTown(kit) {
   }
   // a sign keeps its painted colours in any light (it glows a little), so it is readable at night and in the shade
   function sign(text, w, h, o = {}, parent = scene) {
-    const map = textTex(text, { h: o.w ? undefined : Math.round(Math.min(1024, Math.max(128, (1024 * h) / w))), ...o }), m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshStandardMaterial({ map, emissiveMap: map, emissive: '#ffffff', emissiveIntensity: o.glow ?? 0.32, roughness: 0.7, side: o.double ? T.DoubleSide : T.FrontSide }));
-    m.castShadow = false; m.receiveShadow = true; parent.add(m); return m;
+    const map = textTex(text, { h: o.w ? undefined : Math.round(Math.min(1024, Math.max(128, (1024 * h) / w))), ...o }), m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshStandardMaterial({ map, emissiveMap: map, emissive: '#ffffff', emissiveIntensity: o.glow ?? 0.32, roughness: 0.7 }));
+    m.castShadow = false; m.receiveShadow = true; parent.add(m);
+    // two sides: a second face turned around, so the words are never mirrored from behind
+    if (o.double) { const back = new T.Mesh(m.geometry, m.material); back.rotation.y = Math.PI; back.position.z = -0.01; back.castShadow = false; back.receiveShadow = true; m.add(back); }
+    return m;
   }
 
   // ---- town pieces

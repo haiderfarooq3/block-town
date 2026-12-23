@@ -18,12 +18,23 @@ export function checkSources(file, o = {}) {
   const txt = file ? read(file) : null; if (txt == null) return { ok: false, detail: `no sources file${file ? ` at ${file}` : ''} (write sources.md next to the export: 2 or more sources and the date you checked them, or "No facts to check: a made-up story")` };
   if (/\bTODO\b/.test(txt)) return { ok: false, detail: `${path.basename(file)} still has a TODO in it: fill it in` };
   if (o.facts === false || (o.facts !== true && /no (real )?facts? to check/i.test(txt))) return { ok: true, detail: 'a made-up story, no facts to check' };
-  const urls = new Set((txt.match(/(https?:\/\/|\bdoi:\s?10\.)[^\s)>\]"']+/g) ?? []).map((u) => u.replace(/^doi:\s?/, 'https://doi.org/').replace(/[.,;:]+$/, ''))), hosts = new Set([...urls].map((u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } }));
+  // links count with or without https:// (whc.unesco.org/en/list/138), so do arXiv numbers and DOIs; our own pages don't
+  const urls = new Set([...(txt.match(/(https?:\/\/|\bdoi:\s?10\.)[^\s)>\]"'|]+/gi) ?? []), ...(txt.match(/\barxiv[:\s]*\d{4}\.\d{4,5}/gi) ?? []), ...(txt.match(/(?<![\w@/.-])(?:[a-z0-9-]+\.)+(?:org|com|net|edu|gov|int|info|io|uk|pk|in|eu|fr|de|it|es|ca|au)(?:\/[^\s)>\]"'|]*)?(?![\w-])/gi) ?? [])].map((u) => u.replace(/^doi:\s?/i, 'doi.org/').replace(/^arxiv[:\s]*/i, 'arxiv.org/abs/').replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/[.,;:/`*_]+$/, '').toLowerCase()).filter((u) => u.includes('.') && !/haiderfarooq/.test(u))), hosts = new Set([...urls].map((u) => u.split('/')[0]));
   const M = 'jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec', D = `(20\\d\\d-\\d\\d-\\d\\d|\\d{1,2}\\s+(${M})[a-z]*\\.?,?\\s+20\\d\\d|(${M})[a-z]*\\.?\\s+\\d{1,2},?\\s+20\\d\\d)`, dated = new RegExp(`(check|verif|access|read|retriev|look)[a-z]*[^\\n]{0,80}?${D}|${D}[^\\n]{0,80}?(check|verif|access|read|retriev|look)`, 'i').test(txt);
   if (urls.size < 2) return { ok: false, detail: `${urls.size} source link(s), need 2 or more (or the line "No facts to check: a made-up story")` };
   if (!dated) return { ok: false, detail: `${urls.size} links but no date: add "Checked: ${new Date().toLocaleDateString('en-CA')}"` };
   return { ok: true, detail: `${urls.size} links on ${hosts.size} site(s), dated${hosts.size < 2 ? ' (all on one site: add a second site if you can)' : ''}` };
 }
+// words that do not belong in these stories: gambling and crypto (limited or taken down on the platforms, and no topic for
+// a story that looks made for kids) and the name of a game or brand. "allow": ["word"] in piece.json lets one through.
+export const AVOID = [['gambling', /\b(bingo|casinos?|lotter(?:y|ies)|jackpots?|roulette|poker|blackjack|slot machines?|gambl(?:e|es|ed|er|ers|ing)|betting|sportsbooks?|bookies?|satta|satte?baaz\w*)\b/gi], ['crypto', /\b(bitcoins?|crypto\w*|memecoins?|ethereum|nfts?)\b/gi], ['a brand name', /\b(roblox|minecraft|fortnite)\b/gi]];
+export function checkWords(texts, allow = []) {
+  const ok = new Set(allow.map((w) => String(w).toLowerCase())), hits = [];
+  for (const [where, t] of texts) if (t) for (const [kind, re] of AVOID) for (const m of String(t).matchAll(re)) if (!ok.has(m[0].toLowerCase())) hits.push(`"${m[0]}" (${kind}) in ${where}`);
+  const u = [...new Set(hits)]; return u.length ? { ok: false, detail: `${u.slice(0, 5).join('; ')}${u.length > 5 ? ` and ${u.length - 5} more` : ''}: change it, or allow it with "allow" in piece.json` } : { ok: true, detail: 'nothing about gambling or crypto, no brand names' };
+}
+// the words a story draws on signs and boards: the text in quotes, comments left out
+export const quoted = (code) => [...String(code).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[\s;{}(,])\/\/.*$/gm, '$1').matchAll(/(['"`])((?:\\.|(?!\1)[^\\])*)\1/g)].map((m) => m[2]).join(' | ');
 // captions against the script: every line, word for word, in order, in time
 export function checkCaptions(srtText, scriptLines, dur) {
   if (srtText == null) return { ok: false, detail: 'no caption file' }; const C = parseSrt(srtText), want = scriptLines.map(plain).join(' ').split(' '), got = C.map((c) => c.text).join(' ').split(' ').filter(Boolean);

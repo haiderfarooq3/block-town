@@ -17,7 +17,7 @@ export function build(T, kit) {
   // ---------------- the town
   kit.ground('#6cbf55', 900);
   kit.road(-3, 3, -110, 52);
-  kit.patch(24, 30, '#cfcfd2', 0, 62, 0.025); // plaza in front of the bingo hall
+  kit.patch(24, 30, '#cfcfd2', 0, 62, 0.025); // plaza in front of the karate school
   const palette = [['#efe2c2', '#c4513d'], ['#d8e8f2', '#3f6fa8'], ['#f3d9d2', '#8a5a44'], ['#e6f0d0', '#5d8a3a'], ['#f5e7a8', '#b5553c'], ['#e3dcf3', '#6a4fa3']];
   let hi = 0;
   for (let z = -90; z <= 40; z += 10) for (const s of [-1, 1]) { const [wall, roof] = palette[hi++ % palette.length]; kit.house(s * 10.5, z, { yaw: -s * Math.PI / 2, wall, roof }); }
@@ -29,7 +29,7 @@ export function build(T, kit) {
   const school = kit.building(-24, -104, { w: 16, h: 8, d: 10, wall: '#c8553d', rows: 2, cols: 5, sign: 'SCHOOL', signFg: '#c8553d', roof: '#8e3b2b' });
   at(box(3, 5, 3, '#c8553d', school), 0, 10.5, -1); at(box(3.6, 0.5, 3.6, '#8e3b2b', school), 0, 13.2, -1);
   kit.building(22, -106, { w: 9, h: 26, d: 9, wall: '#5f7fa8', rows: 10, cols: 3, y0: 2.2, dy: 2.4, ww: 1.8, wh: 1.3, sign: 'OFFICE', signFg: '#2b4c7e', signY: 27.2, signW: 7, signH: 1.6, roof: '#3d5a80' });
-  kit.building(0, 76, { yaw: Math.PI, w: 15, h: 7, d: 9, wall: '#7b2cbf', rows: 1, cols: 4, sign: 'BINGO', signBg: '#ffd23f', signFg: '#7b2cbf', roof: '#5a189a' });
+  kit.building(0, 76, { yaw: Math.PI, w: 15, h: 7, d: 9, wall: '#7b2cbf', rows: 1, cols: 4, sign: 'KARATE', signBg: '#ffd23f', signFg: '#7b2cbf', roof: '#5a189a' });
   kit.hill(-62, -30, 30, '#5fae4e'); kit.hill(-95, 20, 34, '#63b257'); kit.hill(90, -70, 40, '#63b257');
   const hillY = (x, z) => { const d = Math.hypot(x + 62, z + 30); return d > 30 ? 0 : -3.6 + 0.42 * Math.sqrt(900 - d * d); };
   // the lake and its path
@@ -134,7 +134,7 @@ export function build(T, kit) {
       if (u < 0.55) { const k = u / 0.55, g = [lerp(1.5, 1.2, k), lerp(3.4, 3.9, k), lerp(30, 40, k)]; light([g[0], 0, g[2]], 16);
         flyAB(gma, t, g, [g[0] - 0.3, g[1] + 0.5, g[2] + 10], 0, 'happy', { armL: [0.6, 0.35] });
         aim([g[0] - 2.4, g[1] + 0.7, g[2] + 5.6], [g[0], g[1] + 1.1, g[2] + 0.9], 46, 0.4); }
-      else { const k = (u - 0.55) / 0.45, g = [lerp(2.6, 2.0, k), lerp(3.0, 3.4, k), lerp(56, 64, k)]; light([0, 0, 64], 22);
+      else { const k = (u - 0.55) / 0.45, g = [lerp(1.5, 1.0, k), lerp(2.3, 2.7, k), lerp(56, 64, k)]; light([0, 0, 64], 22);
         flyAB(gma, t, g, [g[0] - 0.4, g[1] + 0.6, g[2] + 8], 0, 'happy', { armL: [0.6, 0.35] });
         cam({ pos: [3.0, 3.0, 47], look: [0, 5.0, 72], fov: 46 }, { pos: [2.6, 3.2, 48.5], look: [0, 5.0, 72], fov: 46 }, k); } },
     l10(t, u) { kit.sky('dawn'); light([0, 0, 30], 16);

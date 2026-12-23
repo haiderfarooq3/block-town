@@ -10,7 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serve } from './server.mjs';
 import { mixAudio } from './mix.mjs';
-import { qaVideo, printRows, findSources, plain } from './qa.mjs';
+import { qaVideo, printRows, findSources, plain, checkWords, quoted } from './qa.mjs';
 
 const SKILL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(path.join(SKILL, 'package.json'));
@@ -87,6 +87,7 @@ async function checkPiece(page) {
   add('size', W === 1080 && H === 1920, `${W}x${H}`);
   // captions: the words on screen are the script, and every beat of the script has a shot
   if (S) { const want = S.lines.map((l) => plain(l.text)).join(' '), got = V.lines.map((l) => plain(l.text)).join(' '), used = new Set(meta.shots.map((s) => s.key)), miss = V.lines.filter((l) => !used.has(l.id)).map((l) => l.id); add('script', want === got && !miss.length, want !== got ? 'voice/script.json changed after the voice step: run voice again' : miss.length ? `no shot for line ${miss.join(', ')}` : `${V.lines.length} lines, ${meta.words.length} words, all on screen`); }
+  const txt = (f) => { try { return fs.readFileSync(path.join(PIECE_DIR, f), 'utf8'); } catch { return ''; } }; add('words', ...Object.values(checkWords([['piece.json (title)', PIECE.title], ...(S ?? V).lines.map((l) => [`line ${l.id}`, l.text]), ['story.js (a sign, board or bubble)', quoted(txt('story.js'))]], PIECE.allow)));
   const heard = V.heard; add('word times', !meta.estimated, meta.estimated ? 'mostly guessed: run voice (whisper.cpp times the words)' : heard ? `${heard.words} of ${heard.of} words recognised by ear (${Math.round(heard.share * 100)}%)` : 'from the voice'); if (heard && heard.share < 0.7) notes.push(`only ${Math.round(heard.share * 100)}% of the words were recognised: listen to the voice, and use "say" for names and local words`);
   // safe zone: top 8%, bottom 20%, 5% sides, and the button column on the right of the lower half; no text on text
   const issues = new Set(); let n = 0, faces = 0, hidden = 0, dark = []; const seenDark = new Set();
@@ -113,6 +114,9 @@ async function checkPiece(page) {
 function checkFile(file, meta) {
   const S = JSON.parse(fs.readFileSync(path.join(PIECE_DIR, 'voice', 'script.json'), 'utf8')), own = file.replace(/\.mp4$/i, '') + '.srt', sheet = file.replace(/\.mp4$/i, '') + '-sheet.jpg';
   const r = qaVideo(file, { w: 1080, h: 1920, fps: meta.fps, minDur: 15, maxDur: 60, freeze: 1.2, script: S.lines.map((l) => l.text), srt: fs.existsSync(own) ? own : path.join(PIECE_DIR, 'renders', 'captions.srt'), sources: findSources(path.dirname(file), PIECE_DIR), facts: PIECE.facts, sheet, times: meta.shots.map((s) => s.t0 + (s.t1 - s.t0) * 0.72) });
+  // the texts that go up with it, when they are there: title, description, caption, tags, pinned comment
+  const T = ['title.txt', 'description.txt', 'caption.txt', 'tags.txt', 'pinned-comment.txt'].map((f) => [f, path.join(path.dirname(file), f)]).filter(([, p]) => fs.existsSync(p)).map(([f, p]) => [f, fs.readFileSync(p, 'utf8')]);
+  if (T.length) { r.rows.splice(-1, 0, { name: 'post texts', ...checkWords(T, PIECE.allow) }); r.ok = r.rows.every((q) => q.ok); }
   console.log(`the file: ${file}`); printRows(r.rows); return r;
 }
 function verdict(a, b) { const bad = [...a.rows, ...(b?.rows ?? [])].filter((q) => !q.ok).map((q) => q.name); console.log(bad.length ? `CHECK: FAIL (${bad.join(', ')})` : b ? 'CHECK: PASS' : 'CHECK: PASS (the piece only, not exported yet)'); process.exit(bad.length ? 1 : 0); }
