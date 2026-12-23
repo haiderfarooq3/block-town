@@ -4,7 +4,7 @@
 //   by hand    piece.json, on a shot:  "sfx": [["pop", 0.2], ["thud", "w3"], ["cheer", "w-1", -4]]
 //              [name, when, dB]: when = seconds after the shot starts, or "w3" = when word 3 of the line starts
 //              ("w-1" = the last word). dB is optional (0 = normal, -6 = softer).
-// names: pop whoosh boing thud ding sparkle step breath cheer splash slurp horn truckhorn bell bat stumps dhol tick
+// names: pop whoosh boing thud ding sparkle step breath cheer splash slurp glug pour plop ring horn truckhorn bell bat stumps dhol tick
 //   usage: node tools/sfx.mjs <piece>   writes <piece>/renders/sfx.wav (mix.mjs does this on its own)
 import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL } from 'node:url';
 const SR = 48000, TAU = Math.PI * 2;
@@ -28,6 +28,11 @@ const MAKE = {
   cheer: () => { const b = buf(2.0), r = rng(21), g = (t) => Math.min(1, t / 0.18) * (t > 1.1 ? Math.max(0, 1 - (t - 1.1) / 0.9) : 1); for (let v = 0; v < 26; v++) { const f = 210 + r() * 330, w = 3 + r() * 4, p = r() * 6, d = r() * 0.25; tone(b, (t) => f * (1 + 0.06 * Math.sin(t * w + p) + 0.12 * Math.min(1, t * 2)), (t) => (t < d ? 0 : 0.045 * g(t) * (0.6 + 0.4 * Math.sin(t * (9 + w) + p))), saw); } noiseBand(b, () => 1700, 0.7, (t) => 0.3 * g(t), 23); return b; },
   splash: () => { const b = noiseBand(buf(0.9), (t) => 3400 - 2300 * Math.min(1, t * 2), 0.8, (t) => env(t, 0.006, 0.16), 31), r = rng(8); for (let i = 0; i < 9; i++) add(b, tone(buf(0.08), (t) => 500 + r() * 60 + 4000 * t, (t) => 0.22 * env(t, 0.003, 0.02)), 0.12 + r() * 0.5); return b; },
   slurp: () => noiseBand(buf(0.42), (t) => 600 + 3200 * (t / 0.42) ** 2, 5, (t) => 0.55 * Math.sin((Math.min(t, 0.42) / 0.42) * Math.PI) * (0.65 + 0.35 * Math.sin(t * 190)), 41),
+  // drinking: one gulp, tea or water poured into a glass, something small dropped into it; and an old telephone
+  glug: () => noiseBand(tone(buf(0.28), (t) => 185 + 420 * t + 1700 * t * t, (t) => env(t, 0.016, 0.06), (p) => Math.sin(p) + 0.28 * Math.sin(2 * p)), (t) => 420 + 900 * t, 3, (t) => 0.2 * env(t, 0.012, 0.045), 43),
+  pour: () => noiseBand(buf(0.8), (t) => 1000 + 1100 * t + 240 * Math.sin(t * 47), 2.4, (t) => 0.5 * Math.min(1, t / 0.05) * Math.min(1, (0.8 - t) / 0.12) * (0.7 + 0.3 * Math.sin(t * 61)), 45),
+  plop: () => noiseBand(tone(buf(0.22), (t) => 330 + 480 * t + 2800 * t * t, (t) => env(t, 0.004, 0.036)), () => 2600, 0.9, (t) => 0.22 * env(t, 0.001, 0.018), 47),
+  ring: () => { const b = buf(0.95); for (const at of [0, 0.46]) { const s = buf(0.36), g = (t) => Math.min(1, t / 0.01) * Math.min(1, Math.max(0, 0.36 - t) / 0.05) * (0.6 + 0.4 * Math.sin(t * TAU * 22)); for (const [f, k] of [[1180, 0.5], [1490, 0.4], [2950, 0.14]]) tone(s, () => f, (t) => k * g(t)); add(b, s, at); } return b; },
   horn: () => { const b = buf(0.5); for (const at of [0, 0.2]) { const s = buf(0.15), g = (t) => Math.min(1, t / 0.008) * Math.min(1, (0.15 - t) / 0.02); tone(s, () => 430, (t) => 0.5 * g(t), saw); tone(s, () => 542, (t) => 0.4 * g(t), saw); add(b, s, at); } return b; },
   truckhorn: () => { const b = buf(1.5); [[0, 440, 0.13], [0.15, 554, 0.13], [0.3, 659, 0.13], [0.45, 880, 0.2], [0.68, 659, 0.13], [0.83, 880, 0.42]].forEach(([at, f, d]) => { const s = buf(d + 0.03), g = (t) => Math.min(1, t / 0.012) * Math.min(1, Math.max(0, d - t) / 0.03); tone(s, () => f, (t) => 0.45 * g(t), saw); tone(s, () => f * 1.26, (t) => 0.25 * g(t), saw); add(b, s, at); }); return b; },
   bell: () => { const b = buf(0.9); for (const at of [0, 0.13]) { const s = buf(0.6); for (const [f, g, d] of [[2620, 0.7, 0.16], [3910, 0.5, 0.11], [5480, 0.3, 0.06]]) tone(s, () => f, (t) => g * env(t, 0.001, d)); add(b, s, at, 0.8); } return b; },
