@@ -6,6 +6,7 @@
 //              ("w-1" = the last word). dB is optional (0 = normal, -6 = softer).
 // names: pop whoosh boing thud ding sparkle step breath cheer splash slurp glug pour plop ring horn truckhorn bell bat stumps dhol tick
 //        sneak (tiptoe on strings) rip (paper tears) coins print (a bill machine) chirp (a cricket at night)
+//        genset (a petrol generator, a loop of exactly one second) gensetdie (the same one running dry: puts and a phuss)
 //        clockbell (a big tower bell, one strike) rocket (a firework going up) firework (the bang and its crackle)
 //        pages (a thumb over a calendar) windup (the key of a wind-up clock) rain (one and a half seconds)
 //        hic (one hiccup) achoo (breath in, the sneeze itself comes 0.36 s after the start) baa (a goat)
@@ -69,6 +70,9 @@ const MAKE = {
   // a camera: the shutter opens, closes, and the film moves on
   shutter: () => { const b = buf(0.34); for (const [at, f, g] of [[0, 3400, 1], [0.012, 1900, 0.7], [0.075, 2600, 0.9], [0.088, 1500, 0.6]]) add(b, noiseBand(tone(buf(0.05), () => f * 0.42, (t) => 0.4 * env(t, 0.0005, 0.006)), () => f, 1.1, (t) => env(t, 0.0005, 0.008), 281 + Math.round(f)), at, g); return add(b, noiseBand(buf(0.2), (t) => 2100 + 900 * t, 2.2, (t) => 0.22 * Math.min(1, t / 0.02) * Math.min(1, (0.2 - t) / 0.05) * (0.6 + 0.4 * Math.sin(t * TAU * 46)), 283), 0.12); },
   tick: () => tone(buf(0.05), () => 1900, (t) => env(t, 0.0008, 0.007)),
+  // a small petrol generator: put-put-put for one second (nine strokes, so it loops), and the same one running dry: slow puts and a phuss
+  genset: () => { const b = buf(1.0), r = rng(401); for (let i = 0; i < 9; i++) { const s = buf(0.11), k = 0.86 + 0.28 * r(); tone(s, (t) => 74 + 90 * Math.exp(-t * 60), (t) => 0.9 * k * env(t, 0.002, 0.024)); noiseBand(s, (t) => 520 - 1500 * t, 1.5, (t) => 0.95 * k * env(t, 0.002, 0.02), 410 + i); noiseBand(s, () => 2300, 1.6, (t) => 0.2 * k * env(t, 0.0008, 0.009), 430 + i); add(b, s, i / 9 + 0.004 * r()); } tone(b, () => 99, () => 0.07, saw); return b; },
+  gensetdie: () => { const b = buf(1.25); [[0, 1, 1], [0.17, 0.9, 0.86], [0.4, 0.7, 0.7]].forEach(([at, g, p], i) => { const s = buf(0.16); tone(s, (t) => p * (74 + 90 * Math.exp(-t * 50)), (t) => 0.9 * g * env(t, 0.002, 0.034)); noiseBand(s, (t) => p * (520 - 1200 * t), 1.5, (t) => 0.95 * g * env(t, 0.002, 0.028), 450 + i); add(b, s, at); }); return add(b, noiseBand(buf(0.72), (t) => 2600 - 2700 * t, 0.9, (t) => 0.62 * Math.min(1, t / 0.03) * Math.exp(-t / 0.2), 461), 0.5); },
   // one strike of a tower bell: the partials of a real bell (hum, prime, minor third, fifth, octave) that die away at their own speed
   clockbell: () => { const b = buf(3.4), f0 = 174; for (const [r, g, d] of [[0.5, 0.5, 1.3], [1, 1, 1.0], [1.19, 0.6, 0.8], [1.5, 0.3, 0.6], [2, 0.8, 0.65], [2.52, 0.32, 0.4], [3.01, 0.28, 0.3], [4.1, 0.18, 0.18], [5.4, 0.1, 0.1]]) { tone(b, () => f0 * r, (t) => g * env(t, 0.003, d)); tone(b, () => f0 * r * 1.0035, (t) => 0.4 * g * env(t, 0.003, d)); } return noiseBand(b, () => 1700, 1.1, (t) => 0.9 * env(t, 0.0008, 0.016), 81); },
   rocket: () => { const g = (t) => (t > 0.9 ? 0 : Math.sin((t / 0.9) * Math.PI) ** 0.7), b = tone(buf(0.95), (t) => 640 + 2300 * (t / 0.9) ** 1.4 + 40 * Math.sin(t * 92), (t) => 0.5 * g(t)); return noiseBand(b, (t) => 1900 + 2600 * t, 2, (t) => 0.4 * g(t), 91); },
@@ -80,7 +84,7 @@ const MAKE = {
   // rain, a little over a second, soft at both ends
   rain: () => { const b = noiseBand(buf(1.5), () => 2600, 0.5, (t) => 0.35 * Math.min(1, t / 0.12) * Math.min(1, (1.5 - t) / 0.35), 191), r = rng(193); for (let i = 0; i < 70; i++) { const f = 1500 + r() * 2600, at = r() * 1.35; add(b, noiseBand(buf(0.02), () => f, 2, (t) => env(t, 0.0004, 0.003), 200 + i), at, 0.5 * Math.min(1, at / 0.12) * Math.min(1, (1.45 - at) / 0.3)); } return b; }
 };
-const BASE = { sneak: -4, rip: -4, coins: -6, print: -7, chirp: -11, step: -9, breath: -15, whoosh: -5, cheer: -3, dhol: -2, tick: -6, clockbell: -2, rocket: -13, firework: -3, pages: -5, windup: -8, rain: -9, hic: -4, achoo: -2, baa: -4, woof: -3, moo: -4, meow: -5, squawk: -6, coo: -8, babble: -5, shutter: -4 }; // how loud each one sits before the mix
+const BASE = { genset: -7, gensetdie: -4, sneak: -4, rip: -4, coins: -6, print: -7, chirp: -11, step: -9, breath: -15, whoosh: -5, cheer: -3, dhol: -2, tick: -6, clockbell: -2, rocket: -13, firework: -3, pages: -5, windup: -8, rain: -9, hic: -4, achoo: -2, baa: -4, woof: -3, moo: -4, meow: -5, squawk: -6, coo: -8, babble: -5, shutter: -4 }; // how loud each one sits before the mix
 export const SFX_NAMES = Object.keys(MAKE);
 const cache = {};
 export function sound(name) { if (!MAKE[name]) throw new Error(`no sound effect called "${name}" (have: ${SFX_NAMES.join(', ')})`); return (cache[name] ??= (() => { const b = MAKE[name](); let pk = 0; for (const v of b) pk = Math.max(pk, Math.abs(v)); const k = 10 ** ((BASE[name] ?? 0) / 20) / (pk || 1), n = b.length, f = Math.min(240, n >> 2); for (let i = 0; i < n; i++) b[i] *= k * Math.min(1, (n - i) / f); return b; })()); }
