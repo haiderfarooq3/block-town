@@ -63,6 +63,18 @@ ___" and it follows SKILL.md: the story shape, the look, the framing rules and t
 Tested on Windows 11: with a GTX 1650 a 40 second story exports, mixes and checks in about a minute, with an Intel
 Iris Xe in about three. macOS and Linux are untested.
 
+## The voice
+
+The narrator is `Miles` at speed 1.2, then x1.3 faster and higher. Pick another one with `voice my-piece --voice Juniper`:
+
+- `Miles`: drops low and comes back up. For stories, twists, how things work
+- `Preston`: low, steady, clear. For facts, numbers, news, documentary
+- `Juniper`: a warm woman's voice. For gentle and personal stories
+- `Sterling`: a showman. For old newsreels, ads
+- `Micah`: bright and quick. For light, funny videos
+
+They read English only. A line in another language goes to Kokoro, the older voice.
+
 ## Licence
 
 MIT (see LICENSE). Credits for the tools and fonts are in NOTICE.md. Not affiliated with any game; no game footage,

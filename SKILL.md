@@ -193,7 +193,7 @@ states only what its sources say.
 
 - **The narrator**: Phonon `Miles` at speed 1.2, then an `asetrate` step of x1.3, so pitch and pace go up together,
   the way a clip sounds when it is sped up with "keep pitch" off. `--speed` and `--pitch` change it; `--pitch 1` turns the
-  step off. Other voices: `--voice Preston` (low, calm), `--voice Juniper` (a woman), `Sterling` (a showman) or `Micah` (bright and quick). No Phonon yet? `BT voice --setup` installs it once (free, Python 3.9 or newer). `voice <piece> --only l03,l07` takes
+  step off. Other voices: `--voice Preston` (low, steady: facts, numbers, news), `Juniper` (a warm woman's voice: gentle, personal stories), `Sterling` (a showman: old newsreels, ads) or `Micah` (bright and quick: light, funny videos). Phonon reads a year the way people say it (1849 is "eighteen forty-nine"); for a count, write 1,849 with the comma. No Phonon yet? `BT voice --setup` installs it once (free, Python 3.9 or newer). `voice <piece> --only l03,l07` takes
   single lines again in the voice the piece already has; add `--seed 1` for another reading of a line. Phonon speaks English
   only: a line in another language goes to Kokoro, and so does everything when Phonon isn't installed. The voice of the first stories is still there: `--engine kokoro`, or a Kokoro name such as `--voice am_michael` (1.05, x1.45). The lines are evened
   out in level, and the mix takes out rumble and adds a little clarity.
