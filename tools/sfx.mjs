@@ -8,6 +8,7 @@
 //        sneak (tiptoe on strings) rip (paper tears) coins print (a bill machine) chirp (a cricket at night)
 //        clockbell (a big tower bell, one strike) rocket (a firework going up) firework (the bang and its crackle)
 //        pages (a thumb over a calendar) windup (the key of a wind-up clock) rain (one and a half seconds)
+//        hic (one hiccup) achoo (breath in, the sneeze itself comes 0.36 s after the start) baa (a goat)
 //   usage: node tools/sfx.mjs <piece>   writes <piece>/renders/sfx.wav (mix.mjs does this on its own)
 import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL } from 'node:url';
 const SR = 48000, TAU = Math.PI * 2;
@@ -19,6 +20,8 @@ function noiseBand(b, f0, q, gain, seed = 1) { const r = rng(seed); let lo = 0, 
 function tone(b, f, gain, shape = Math.sin) { let ph = 0; for (let i = 0; i < b.length; i++) { const t = i / SR; ph += (TAU * f(t)) / SR; b[i] += shape(ph) * gain(t); } return b; }
 const saw = (p) => { let v = 0; for (let k = 1; k <= 7; k++) v += Math.sin(p * k) / k; return v * 0.55; };
 const add = (b, s, at, g = 1) => { const o = Math.round(at * SR); for (let i = 0; i < s.length && o + i < b.length; i++) if (o + i >= 0) b[o + i] += s[i] * g; return b; };
+// the same band filter over a sound that is already there: two of these make a vowel
+function band(src, f0, q, gain = () => 1) { const b = new Float32Array(src.length); let lo = 0, bp = 0; for (let i = 0; i < src.length; i++) { const t = i / SR, f = 2 * Math.sin(Math.PI * Math.min(0.24, f0(t) / SR)); lo += f * bp; const hi = src[i] - lo - bp / q; bp += f * hi; b[i] = (bp / q) * gain(t); } return b; }
 const MAKE = {
   pop: () => tone(buf(0.12), (t) => 380 + 5200 * t, (t) => env(t, 0.003, 0.028)),
   whoosh: () => noiseBand(buf(0.42), (t) => 500 + 2300 * Math.sin(Math.min(1, t / 0.36) * Math.PI), 1.6, (t) => 0.8 * Math.sin(Math.min(1, t / 0.4) * Math.PI) ** 2, 3),
@@ -48,6 +51,10 @@ const MAKE = {
   coins: () => { const b = buf(0.9), r = rng(23); for (let i = 0; i < 9; i++) { const f = 3300 + r() * 2300, s = buf(0.26); for (const [k, g, d] of [[1, 1, 0.05], [1.51, 0.6, 0.035], [2.38, 0.35, 0.02]]) tone(s, () => f * k, (t) => g * env(t, 0.0006, d)); add(b, s, (i / 9) ** 0.8 * 0.55 + r() * 0.03, 1 - i * 0.075); } return b; },
   print: () => { const b = buf(0.85); for (let i = 0; i < 7; i++) { const s = buf(0.09), g = (t) => Math.min(1, t / 0.004) * Math.min(1, Math.max(0, 0.085 - t) / 0.01); tone(s, () => 236 + (i % 2) * 18, (t) => 0.5 * g(t), saw); noiseBand(s, () => 2900, 1.4, (t) => 0.45 * g(t), 87 + i); add(b, s, i * 0.115); } return b; },
   chirp: () => { const b = buf(0.8); for (const at of [0, 0.42]) for (let i = 0; i < 4; i++) { const s = buf(0.05); tone(s, () => 4350, (t) => Math.sin(Math.min(1, t / 0.045) * Math.PI) ** 1.2); tone(s, () => 8700, (t) => 0.12 * Math.sin(Math.min(1, t / 0.045) * Math.PI)); add(b, s, at + i * 0.058, 0.7 + 0.1 * i); } return b; },
+  // a voice made of a buzz and two vowel bands: one hiccup, a sneeze (breath in, then the burst), a goat
+  hic: () => { const n = 0.3, src = tone(buf(n), (t) => 330 + 330 * Math.min(1, t / 0.1) ** 1.5, (t) => (t < 0.11 ? Math.min(1, t / 0.012) : Math.exp(-(t - 0.11) / 0.006)), saw), b = band(src, () => 480, 3, () => 1.2), i = band(src, () => 2250, 5, () => 1.1); add(b, i, 0); noiseBand(b, () => 1500, 1.2, (t) => 0.22 * env(t, 0.004, 0.018), 211); const k = noiseBand(buf(0.05), () => 1900, 1.3, (t) => env(t, 0.0008, 0.008), 213); add(b, k, 0.135, 0.55); return add(b, tone(buf(0.1), (t) => 120 - 300 * t, (t) => env(t, 0.002, 0.025)), 0.13, 0.4); },
+  achoo: () => { const b = buf(0.95), at = 0.36; const inh = tone(buf(at), (t) => 250 + 210 * (t / at) ** 1.6, (t) => 0.5 * (t / at) ** 1.3 * Math.min(1, (at - t) / 0.03), saw); add(b, band(inh, (t) => 760 + 200 * t, 3), 0, 0.8); add(b, noiseBand(buf(at), (t) => 900 + 2600 * (t / at), 1.3, (t) => 0.3 * (t / at) ** 1.6 * Math.min(1, (at - t) / 0.03), 221), 0); add(b, noiseBand(buf(0.5), (t) => 3600 * Math.exp(-t * 3.2) + 700, 0.8, (t) => env(t, 0.003, 0.095), 223), at, 1.25); const oo = tone(buf(0.5), (t) => 470 * Math.exp(-t * 2.1), (t) => Math.min(1, Math.max(0, t - 0.035) / 0.02) * Math.exp(-Math.max(0, t - 0.1) / 0.085), saw); add(b, band(oo, () => 420, 2.5), at, 1.1); add(b, band(oo, () => 980, 4), at, 0.7); return b; },
+  baa: () => { const n = 0.72, wob = (t) => Math.sin(TAU * 10.5 * t + 1.5 * Math.sin(t * 9)), src = tone(buf(n), (t) => 395 + 45 * Math.sin(Math.min(1, t / 0.5) * Math.PI) - 60 * Math.max(0, t - 0.45) + 22 * wob(t), (t) => Math.min(1, t / 0.03) * Math.min(1, (n - t) / 0.16) * (0.62 + 0.38 * wob(t)), saw), b = band(src, (t) => 820 + 260 * Math.min(1, t / 0.12), 3.2, () => 1.2); add(b, band(src, () => 1750, 5), 0, 0.9); add(b, band(src, () => 2900, 5), 0, 0.5); return add(b, band(tone(buf(0.06), () => 330, (t) => Math.sin((t / 0.06) * Math.PI), saw), () => 300, 2), 0, 0.8); },
   tick: () => tone(buf(0.05), () => 1900, (t) => env(t, 0.0008, 0.007)),
   // one strike of a tower bell: the partials of a real bell (hum, prime, minor third, fifth, octave) that die away at their own speed
   clockbell: () => { const b = buf(3.4), f0 = 174; for (const [r, g, d] of [[0.5, 0.5, 1.3], [1, 1, 1.0], [1.19, 0.6, 0.8], [1.5, 0.3, 0.6], [2, 0.8, 0.65], [2.52, 0.32, 0.4], [3.01, 0.28, 0.3], [4.1, 0.18, 0.18], [5.4, 0.1, 0.1]]) { tone(b, () => f0 * r, (t) => g * env(t, 0.003, d)); tone(b, () => f0 * r * 1.0035, (t) => 0.4 * g * env(t, 0.003, d)); } return noiseBand(b, () => 1700, 1.1, (t) => 0.9 * env(t, 0.0008, 0.016), 81); },
@@ -60,7 +67,7 @@ const MAKE = {
   // rain, a little over a second, soft at both ends
   rain: () => { const b = noiseBand(buf(1.5), () => 2600, 0.5, (t) => 0.35 * Math.min(1, t / 0.12) * Math.min(1, (1.5 - t) / 0.35), 191), r = rng(193); for (let i = 0; i < 70; i++) { const f = 1500 + r() * 2600, at = r() * 1.35; add(b, noiseBand(buf(0.02), () => f, 2, (t) => env(t, 0.0004, 0.003), 200 + i), at, 0.5 * Math.min(1, at / 0.12) * Math.min(1, (1.45 - at) / 0.3)); } return b; }
 };
-const BASE = { sneak: -4, rip: -4, coins: -6, print: -7, chirp: -11, step: -9, breath: -15, whoosh: -5, cheer: -3, dhol: -2, tick: -6, clockbell: -2, rocket: -13, firework: -3, pages: -5, windup: -8, rain: -9 }; // how loud each one sits before the mix
+const BASE = { sneak: -4, rip: -4, coins: -6, print: -7, chirp: -11, step: -9, breath: -15, whoosh: -5, cheer: -3, dhol: -2, tick: -6, clockbell: -2, rocket: -13, firework: -3, pages: -5, windup: -8, rain: -9, hic: -4, achoo: -2, baa: -4 }; // how loud each one sits before the mix
 export const SFX_NAMES = Object.keys(MAKE);
 const cache = {};
 export function sound(name) { if (!MAKE[name]) throw new Error(`no sound effect called "${name}" (have: ${SFX_NAMES.join(', ')})`); return (cache[name] ??= (() => { const b = MAKE[name](); let pk = 0; for (const v of b) pk = Math.max(pk, Math.abs(v)); const k = 10 ** ((BASE[name] ?? 0) / 20) / (pk || 1), n = b.length, f = Math.min(240, n >> 2); for (let i = 0; i < n; i++) b[i] *= k * Math.min(1, (n - i) / f); return b; })()); }
