@@ -37,9 +37,9 @@ Write-up: https://haiderfarooq.dev/blog/block-town-in-this-world-story-shorts-in
 1. Clone into `~/.claude/skills/block-town` (or a project's `.claude/skills/`), then run `npm install` and
    `npx playwright install chromium` in that folder.
 2. Node 18+ and ffmpeg on PATH.
-3. The voice: `python -m venv ~/.cache/phonon/venv`, then `pip install ptts==0.10.0 soundfile` with that venv's pip (or set
-   `PHONON_PY` to a Python that has both). The model (65 MB) downloads itself the first time.
-   Only for the older voice (`--engine kokoro`): `pip install kokoro-onnx soundfile`, put `kokoro-v1.0.onnx` and
+3. The voice: `node bin/block-town.mjs voice --setup` installs the narrator, Phonon, once (free, about 100 MB with its model; it
+   needs Python 3.9 or newer). The model and its voices are [Apache 2.0](https://huggingface.co/gradium/phonon-31m-en), so paid work is fine.
+   Only for the older voice and lines that aren't in English (`--engine kokoro`): `pip install kokoro-onnx soundfile`, put `kokoro-v1.0.onnx` and
    `voices-v1.0.bin` in `~/.cache/kokoro/models` and `~/.cache/kokoro/voices` (or set `KOKORO_DIR`), and set `KOKORO_PY`.
 4. whisper.cpp: `whisper-cli` and `ggml-base.en.bin` in `~/.cache/whisper/` (or set `WHISPER_CLI` and `WHISPER_MODEL`).
 5. `node bin/block-town.mjs doctor` lists anything still missing.

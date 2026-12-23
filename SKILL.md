@@ -20,7 +20,7 @@ Run everything through the CLI (`BT` = `node <skill>/bin/block-town.mjs`):
 ```
 BT doctor                          every dependency, with the fix for anything missing
 BT new <piece-dir> [--from fly]    copy an example to start from: fly (a town) or flying-rickshaw (Pakistan)
-BT voice <piece>                   Phonon takes (Miles, speed 1.2, then x1.3 faster and higher), word times from whisper.cpp; --only l03 = one line again, --engine kokoro = the old voice
+BT voice <piece>                   Phonon takes (Miles, speed 1.2, then x1.3 faster and higher), word times from whisper.cpp; --only l03 = one line again, voice --setup installs Phonon, --engine kokoro = the old voice
 BT dry <piece>                     a one-second test without drawing: crashes, a camera under the ground, faces that are hidden
 BT still <piece> shots s.jpg       a contact sheet, one frame per shot. Look at it, every time
 BT still <piece> 4.6,7.2 s.jpg     frames at chosen times (use for the inside of a shot)
@@ -193,9 +193,9 @@ states only what its sources say.
 
 - **The narrator**: Phonon `Miles` at speed 1.2, then an `asetrate` step of x1.3, so pitch and pace go up together,
   the way a clip sounds when it is sped up with "keep pitch" off. `--speed` and `--pitch` change it; `--pitch 1` turns the
-  step off. Other voices: `--voice Preston` (low, calm) or `--voice Juniper` (a woman). `voice <piece> --only l03,l07` takes
+  step off. Other voices: `--voice Preston` (low, calm), `--voice Juniper` (a woman), `Sterling` (a showman) or `Micah` (bright and quick). No Phonon yet? `BT voice --setup` installs it once (free, Python 3.9 or newer). `voice <piece> --only l03,l07` takes
   single lines again in the voice the piece already has; add `--seed 1` for another reading of a line. Phonon speaks English
-  only. The voice of the first stories is still there: `--engine kokoro` (`am_michael`, 1.05, x1.45). The lines are evened
+  only: a line in another language goes to Kokoro, and so does everything when Phonon isn't installed. The voice of the first stories is still there: `--engine kokoro`, or a Kokoro name such as `--voice am_michael` (1.05, x1.45). The lines are evened
   out in level, and the mix takes out rumble and adds a little clarity.
 - **Music**: set `"music"` in piece.json (a path to an audio file, relative to the piece) or the `BLOCK_TOWN_MUSIC` environment
   variable, and that track plays 10 LU under the voice (`musicUnder`). Only use music you have the rights to (for YouTube: a
