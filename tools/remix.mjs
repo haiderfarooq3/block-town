@@ -14,6 +14,6 @@ const pr = spawnSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show
 const dur = Number((pr.stdout || '').trim()); if (!(dur > 0)) { console.error('could not read the length of', input); process.exit(1); }
 fs.mkdirSync(path.join(pieceDir, 'renders'), { recursive: true });
 if (!mixAudio({ skill: SKILL, pieceDir, piece: PIECE, dur: dur.toFixed(3), out: wav })) process.exit(1);
-const r = spawnSync(FFMPEG, ['-y', '-hide_banner', '-loglevel', 'error', '-i', input, '-i', wav, '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out], { stdio: 'inherit' });
+const r = spawnSync(FFMPEG, ['-y', '-hide_banner', '-loglevel', 'error', '-i', input, '-i', wav, '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '320k', '-aac_pns', '0', '-shortest', '-movflags', '+faststart', out], { stdio: 'inherit' });
 if (r.status !== 0) { console.error('mux failed'); process.exit(1); }
 const m = lufsOf(out); console.log(`wrote ${out} (${(fs.statSync(out).size / 1e6).toFixed(1)} MB, ${m.I} LUFS, peak ${m.tp} dB)`);
