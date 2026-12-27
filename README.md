@@ -80,4 +80,4 @@ They read English only. A line in another language goes to Kokoro, the older voi
 MIT (see LICENSE). Credits for the tools and fonts are in NOTICE.md. Not affiliated with any game; no game footage,
 art or audio is used.
 
-Want one made for your product or channel instead? [Pick a style and say what it's for](https://haiderfarooq.dev/content?style=block-town#start).
+Want one made for your product or channel instead? [Pick a style and say what it's for](https://haiderfarooq.dev/content?style=block-town#start). Or ask for [a style of your own](https://haiderfarooq.dev/content?style=own#start), as finished videos or as a skill like this one.
