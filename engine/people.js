@@ -124,9 +124,9 @@ export function addPeople(kit) {
     if (o.shawl) { const d = cloth(o.shawl), e = cloth(shade(o.shawl, -0.1)); at(rbox(0.98, 0.5, 0.52, d, spine, { r: 0.06 }), 0, 0.62, -0.005); at(rbox(0.4, 0.76, 0.07, d, spine, { r: 0.02 }), -0.2, 0.36, 0.25); at(box(0.4, 0.07, 0.075, e, spine, { cast: false }), -0.2, 0.02, 0.252); at(box(0.985, 0.06, 0.525, e, spine, { cast: false }), 0, 0.4, -0.005); }
     if (o.scarf) { const d = cloth(o.scarf); at(rbox(0.62, 0.16, 0.5, d, spine, { r: 0.06 }), 0, 0.86, 0); at(rbox(0.17, 0.42, 0.07, d, spine, { r: 0.02 }), 0.16, 0.62, 0.235); }
     const limb = (side, isArm) => {
-      const a = group(isArm ? spine : hips, side * (isArm ? 0.61 : 0.205), isArm ? 0.74 : 0, 0), sl = cloth(o.sleeve ?? o.jacket ?? top), w = o.kameez && !isArm ? 0.43 : isArm ? 0.38 : 0.4;
+      const a = group(isArm ? spine : hips, side * (isArm ? 0.61 : 0.205), isArm ? 0.74 : 0, 0), sl = cloth(o.sleeve ?? o.jacket ?? top), w = isArm ? 0.38 : 0.4;
       if (isArm) { const bare = o.sleeves === 'short'; if (bare) { at(rbox(0.38, 0.4, 0.38, sl, a), 0, -0.12, 0); at(rbox(0.33, 0.52, 0.33, sm, a), 0, -0.52, 0); } else { at(rbox(0.38, 0.82, 0.38, sl, a), 0, -0.33, 0); } at(rbox(0.33, 0.17, 0.33, o.gloves ? cloth(o.gloves) : sm, a), 0, -0.785, 0); if (o.gloves) at(rbox(0.37, 0.12, 0.37, cloth(shade(o.gloves, -0.08)), a), 0, -0.67, 0); }
-      else { at(rbox(w, 0.68, w + 0.02, cloth(pants), a), 0, -0.33, 0); at(rbox(0.43, 0.2, 0.6, cloth(o.shoes ?? '#2b2b33'), a, { r: 0.06 }), 0, -0.69, 0.07); at(rbox(0.42, 0.06, 0.58, cloth(o.soles ?? shade(o.shoes ?? '#2b2b33', -0.1)), a, { cast: false, r: 0.025 }), 0, -0.768, 0.07); }
+      else { if (o.kameez) { at(rbox(0.34, 0.56, 0.35, cloth(pants), a), 0, -0.27, 0); at(rbox(0.39, 0.2, 0.41, cloth(pants), a), 0, -0.57, 0); } else at(rbox(w, 0.68, w + 0.02, cloth(pants), a), 0, -0.33, 0); /* under a long shirt the trousers are narrower, or they come out at its sides */ at(rbox(0.43, 0.2, 0.6, cloth(o.shoes ?? '#2b2b33'), a, { r: 0.06 }), 0, -0.69, 0.07); at(rbox(0.42, 0.06, 0.58, cloth(o.soles ?? shade(o.shoes ?? '#2b2b33', -0.1)), a, { cast: false, r: 0.025 }), 0, -0.768, 0.07); }
       if (o.pads && !isArm) { const pm = cloth(o.pads); for (let i = 0; i < 3; i++) at(rbox(0.13, 0.58, 0.1, pm, a, { r: 0.03 }), -0.135 + i * 0.135, -0.36, 0.23); at(rbox(0.44, 0.17, 0.13, pm, a, { r: 0.05 }), 0, -0.12, 0.24); }
       return a;
     };
@@ -141,7 +141,7 @@ export function addPeople(kit) {
         const lim = (L, v, side) => { L.rotation.set(-(v?.[0] ?? 0), 0, side * (v?.[1] ?? 0)); };
         lim(armL, p.armL, -1); lim(armR, p.armR, 1); lim(legL, p.legL, -1); lim(legR, p.legR, 1);
         spine.rotation.set(p.lean ?? 0, p.twist ?? 0, p.tilt ?? 0); headG.rotation.set(p.nod ?? 0, p.look ?? 0, p.cock ?? 0); hips.position.y = -0.2 - (p.drop ?? 0);
-        if (kf) { const a = p.legL?.[0] ?? 0, b = p.legR?.[0] ?? 0; kf.rotation.x = -Math.max(0, a, b) * 0.8; kb.rotation.x = -Math.min(0, a, b) * 0.8; }
+        if (kf) { const a = p.legL?.[0] ?? 0, b = p.legR?.[0] ?? 0; kf.rotation.x = -Math.max(0, a, b) * 0.9; kb.rotation.x = -Math.min(0, a, b) * 0.9; }
         if (p.face) face.draw(p.face);
         return api;
       },
